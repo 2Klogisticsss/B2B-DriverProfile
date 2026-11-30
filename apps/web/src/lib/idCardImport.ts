@@ -10,6 +10,12 @@
  */
 import { bareName, isSamePerson, similarity } from './normalize'
 
+/**
+ * เปิด/ปิดหน้านำเข้ารูปบัตร — ปิดไว้หลังนำเข้าชุดแรกเสร็จ (ซ่อนการ์ดในหน้าอัปโหลดและเด้ง /upload/id-cards
+ * กลับ /upload) เปลี่ยนเป็น true แล้ว build + deploy เมื่อจะใช้อีกครั้ง โค้ดทั้งหมดยังอยู่ครบ
+ */
+export const ID_CARD_IMPORT_ENABLED = false
+
 export const DOC_BUCKET = 'driver-documents'
 const MAX_EDGE = 1600
 const MAX_BYTES = 5 * 1024 * 1024

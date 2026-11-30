@@ -30,6 +30,7 @@ import Suspended from './pages/Suspended'
 import Blacklist from './pages/Blacklist'
 import Upload from './pages/Upload'
 import IdCardImport from './pages/IdCardImport'
+import { ID_CARD_IMPORT_ENABLED } from './lib/idCardImport'
 import NewJob from './pages/NewJob'
 import ActivityLog from './pages/ActivityLog'
 
@@ -403,7 +404,10 @@ function Shell() {
             <Route path="/blacklist" element={<Blacklist />} />
             <Route path="/jobs/new" element={<NewJob />} />
             <Route path="/upload" element={<Upload />} />
-            <Route path="/upload/id-cards" element={<IdCardImport />} />
+            <Route
+              path="/upload/id-cards"
+              element={ID_CARD_IMPORT_ENABLED ? <IdCardImport /> : <Navigate to="/upload" replace />}
+            />
             <Route
               path="/activity-log"
               element={

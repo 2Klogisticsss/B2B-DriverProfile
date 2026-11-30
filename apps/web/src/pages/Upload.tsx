@@ -25,6 +25,7 @@ import LineBadge from '../components/LineBadge'
 import type { WorkerResult } from '../lib/xlsxWorker'
 import { fmtDateShort, fmtMoney, fmtNum } from '../lib/format'
 import { canonCustomer } from '../lib/normalize'
+import { ID_CARD_IMPORT_ENABLED } from '../lib/idCardImport'
 import { IconDownload, IconFile, IconUpload } from '../components/icons'
 
 type Stage = 'idle' | 'reading' | 'preview' | 'importing' | 'done'
@@ -312,7 +313,7 @@ export default function Upload() {
       {/* -------------------------------------------------- เลือกไฟล์ */}
       {(stage === 'idle' || stage === 'reading') && (
         <>
-          {can('admin', 'hr') && (
+          {ID_CARD_IMPORT_ENABLED && can('admin', 'hr') && (
             <div className="card card-pad template-cta" style={{ marginBottom: 12 }}>
               <div className="template-cta-icon">
                 <IconFile size={20} />
