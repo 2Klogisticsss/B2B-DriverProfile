@@ -35,3 +35,6 @@ demo-data/
 # ระบบ
 .DS_Store
 Thumbs.db
+
+# รูปบัตรประชาชน/ใบขับขี่ และข้อมูลส่วนบุคคล — ห้ามขึ้น git เด็ดขาด (repo เป็น public)
+ID-CARD/

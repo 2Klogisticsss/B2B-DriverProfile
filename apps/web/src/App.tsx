@@ -29,6 +29,7 @@ import PendingRatings from './pages/PendingRatings'
 import Suspended from './pages/Suspended'
 import Blacklist from './pages/Blacklist'
 import Upload from './pages/Upload'
+import IdCardImport from './pages/IdCardImport'
 import NewJob from './pages/NewJob'
 import ActivityLog from './pages/ActivityLog'
 
@@ -402,6 +403,7 @@ function Shell() {
             <Route path="/blacklist" element={<Blacklist />} />
             <Route path="/jobs/new" element={<NewJob />} />
             <Route path="/upload" element={<Upload />} />
+            <Route path="/upload/id-cards" element={<IdCardImport />} />
             <Route
               path="/activity-log"
               element={

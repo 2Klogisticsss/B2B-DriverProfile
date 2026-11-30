@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState, type ChangeEvent, type DragEvent } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
+import { Link } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import { supabase } from '../lib/supabase'
 import {
@@ -311,6 +312,22 @@ export default function Upload() {
       {/* -------------------------------------------------- เลือกไฟล์ */}
       {(stage === 'idle' || stage === 'reading') && (
         <>
+          {can('admin', 'hr') && (
+            <div className="card card-pad template-cta" style={{ marginBottom: 12 }}>
+              <div className="template-cta-icon">
+                <IconFile size={20} />
+              </div>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <b>นำเข้ารูปบัตรประชาชนทีละมาก ๆ</b>
+                <p className="muted" style={{ margin: '2px 0 0', fontSize: 13 }}>
+                  เลือกโฟลเดอร์ "พร้อมใช้งาน" ระบบจับคู่ชื่อกับ พขร. ให้ตรวจก่อนอัปรูปและบันทึกเลขบัตร (hr/admin)
+                </p>
+              </div>
+              <Link to="/upload/id-cards" className="btn btn-download">
+                ไปหน้านำเข้าบัตร
+              </Link>
+            </div>
+          )}
           <div className="card card-pad template-cta">
             <div className="template-cta-icon">
               <IconFile size={20} />
