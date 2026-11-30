@@ -354,7 +354,7 @@ export default function IdCardImport() {
           <input ref={inputRef} type="file" multiple hidden disabled={!allowed} onChange={(e) => void onPick(e)} />
           {stage === 'loading' ? (
             <>
-              <span className="spinner" style={{ width: 30, height: 30, marginBottom: 10 }} />
+              <span className="spinner spinner-lg" style={{ marginBottom: 12 }} />
               <b>กำลังอ่านไฟล์และจับคู่กับ พขร. ในระบบ…</b>
             </>
           ) : (

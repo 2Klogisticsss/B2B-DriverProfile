@@ -171,6 +171,7 @@ export default function ContactDialog({ driverId, driverName, phone, existing, o
                 (confirmDelete ? (
                   <>
                     <button
+                      aria-busy={remove.isPending}
                       type="button"
                       className="btn btn-sm btn-danger"
                       disabled={busy}
@@ -207,6 +208,7 @@ export default function ContactDialog({ driverId, driverName, phone, existing, o
                 ยกเลิก
               </button>
               <button
+                aria-busy={save.isPending}
                 className="btn btn-primary"
                 disabled={!outcome || busy}
                 onClick={() => {

@@ -189,7 +189,7 @@ export default function CropDialog({ file, aspect, title, onCancel, onConfirm }:
             <button className="btn btn-cancel" onClick={onCancel} disabled={busy}>
               ยกเลิก
             </button>
-            <button className="btn btn-primary" onClick={confirm} disabled={!ready || busy}>
+            <button aria-busy={busy} className="btn btn-primary" onClick={confirm} disabled={!ready || busy}>
               {busy ? 'กำลังครอป…' : 'ยืนยันครอป'}
             </button>
           </div>

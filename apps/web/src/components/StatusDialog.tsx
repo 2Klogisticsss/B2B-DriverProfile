@@ -317,6 +317,7 @@ export default function StatusDialog({
               ยกเลิก
             </button>
             <button
+              aria-busy={save.isPending}
               className="btn btn-primary"
               disabled={!canSave || save.isPending}
               onClick={() => {

@@ -366,9 +366,9 @@ export default function NewJob() {
               style={{ marginBottom: 14 }}
             >
               {existing.isLoading ? (
-                <>
+                <span className="loading-line">
                   <span className="spinner" /> กำลังตรวจ…
-                </>
+                </span>
               ) : (existing.data?.length ?? 0) > 0 ? (
                 <>
                   <strong>พบเบอร์นี้ในระบบแล้ว</strong>
@@ -523,7 +523,7 @@ export default function NewJob() {
             >
               ล้างฟอร์ม
             </button>
-            <button className="btn btn-primary" disabled={busy || !allowed || !ready}>
+            <button aria-busy={busy} className="btn btn-primary" disabled={busy || !allowed || !ready}>
               {busy ? 'กำลังบันทึก…' : 'บันทึกงาน'}
             </button>
           </div>

@@ -341,6 +341,7 @@ export default function Upload() {
               </p>
             </div>
             <button
+              aria-busy={templateBusy}
               type="button"
               className="btn btn-download"
               disabled={templateBusy}
@@ -382,7 +383,7 @@ export default function Upload() {
 
             {stage === 'reading' ? (
               <>
-                <span className="spinner" style={{ width: 30, height: 30, marginBottom: 10 }} />
+                <span className="spinner spinner-lg" style={{ marginBottom: 12 }} />
                 <b>กำลังอ่านและสแกนทุกชีต…</b>
               </>
             ) : (
@@ -479,7 +480,9 @@ export default function Upload() {
 
           {busy && (
             <div className="card card-pad" style={{ marginBottom: 18 }}>
-              <span className="spinner" /> กำลังทำความสะอาดข้อมูล…
+              <span className="loading-line">
+                <span className="spinner" /> กำลังทำความสะอาดข้อมูล…
+              </span>
             </div>
           )}
 
@@ -778,6 +781,7 @@ export default function Upload() {
                           ) : (
                             <>
                               <button
+                                aria-busy={st === 'busy'}
                                 type="button"
                                 className="btn btn-sm"
                                 disabled={st === 'busy'}

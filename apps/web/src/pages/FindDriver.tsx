@@ -645,6 +645,7 @@ export default function FindDriver() {
                 แสดง {fmtNum(results.data.length)} จาก {fmtNum(totalCount)} คน
               </p>
               <button
+                aria-busy={results.isFetching}
                 className="btn btn-sm"
                 disabled={results.isFetching}
                 onClick={() => setLimit((l) => Math.min(l + 25, totalCount))}

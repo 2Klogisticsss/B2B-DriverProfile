@@ -168,6 +168,7 @@ export default function DocumentSlot({ driverId, docType, label, path }: Props) 
               {confirmDelete ? (
                 <>
                   <button
+                    aria-busy={remove.isPending}
                     type="button"
                     className="doc-slot-link danger"
                     disabled={busy}

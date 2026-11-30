@@ -99,6 +99,7 @@ export default function ExtraPhones({ driverId, primaryPhone, phones }: Props) {
             (removing === p.id ? (
               <span className="extra-phones-confirm">
                 <button
+                  aria-busy={remove.isPending}
                   type="button"
                   className="doc-slot-link danger"
                   disabled={remove.isPending}
@@ -142,7 +143,7 @@ export default function ExtraPhones({ driverId, primaryPhone, phones }: Props) {
                 disabled={add.isPending}
                 className="extra-phones-input"
               />
-              <button type="submit" className="doc-slot-link" disabled={add.isPending}>
+              <button aria-busy={add.isPending} type="submit" className="doc-slot-link" disabled={add.isPending}>
                 {add.isPending ? 'กำลังบันทึก…' : 'บันทึก'}
               </button>
               ·

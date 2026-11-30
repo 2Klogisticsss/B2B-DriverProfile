@@ -178,10 +178,11 @@ export default function LineConfirm({
           </div>
 
           <div className="line-confirm-actions">
-            <button type="button" className="btn btn-cancel" onClick={() => void cancel()} disabled={!!busy}>
+            <button aria-busy={busy === 'cancel'} type="button" className="btn btn-cancel" onClick={() => void cancel()} disabled={!!busy}>
               {busy === 'cancel' ? 'กำลังออกจากระบบ…' : 'ยกเลิก'}
             </button>
             <button
+              aria-busy={busy === 'confirm'}
               ref={confirmRef}
               type="button"
               className="btn btn-primary"

@@ -164,6 +164,7 @@ export default function RatingDialog({
               ยกเลิก
             </button>
             <button
+              aria-busy={submit.isPending}
               className="btn btn-primary"
               disabled={!canSubmit || submit.isPending}
               onClick={() => {

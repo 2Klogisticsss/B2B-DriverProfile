@@ -2452,25 +2452,114 @@ th[aria-sort] .arrow {
   overflow: hidden;
 }
 .progress i {
+  position: relative;
   display: block;
   height: 100%;
-  background: var(--brand);
-  transition: width 0.25s ease;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--brand), var(--brand-strong));
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: hidden;
+}
+/* แสงวิ่งบนแถบ = ยังทำงานอยู่ แม้เปอร์เซ็นต์จะค้างที่เดิมสักพัก (เช่น ไฟล์ใหญ่กำลังอัป) */
+.progress i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.38), transparent);
+  transform: translateX(-100%);
+  animation: progress-sheen 1.6s ease-in-out infinite;
+}
+@keyframes progress-sheen {
+  to {
+    transform: translateX(100%);
+  }
 }
 
+/* ตัวหมุนแบบวงแหวนหางไล่สี (conic-gradient + mask เจาะกลาง) — หัวทึบ หางจางลงจนหาย
+   ดูนุ่มและเป็นทางการกว่าวงแหวนขอบตัดแบบเดิม ขนาด/ความหนาปรับผ่านตัวแปร --sp / --sp-w
+   สีมาจาก --sp-color (ค่าเริ่มต้น = สีแบรนด์) ในปุ่มสีทึบจะใช้สีตัวอักษรของปุ่มแทน */
 .spinner {
+  --sp: 16px;
+  --sp-w: 2px;
+  --sp-color: var(--brand);
   display: inline-block;
-  width: 15px;
-  height: 15px;
-  border: 2px solid var(--line-strong);
-  border-top-color: var(--brand);
+  flex: none;
+  width: var(--sp);
+  height: var(--sp);
   border-radius: 50%;
-  animation: spin 0.7s linear infinite;
+  vertical-align: -0.2em;
+  background: conic-gradient(from 90deg, transparent 0deg, var(--sp-color) 300deg, var(--sp-color) 360deg);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--sp-w) - 0.5px), #000 calc(100% - var(--sp-w)));
+  mask: radial-gradient(farthest-side, transparent calc(100% - var(--sp-w) - 0.5px), #000 calc(100% - var(--sp-w)));
+  animation: spin 0.75s linear infinite;
+}
+.spinner-lg {
+  --sp: 30px;
+  --sp-w: 3px;
 }
 @keyframes spin {
   to {
     transform: rotate(360deg);
   }
+}
+
+/* ตัวหมุน + ข้อความในบรรทัดเดียว (เช่น "กำลังทำความสะอาดข้อมูล…") */
+.loading-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+}
+
+/* กล่องว่างที่มีตัวหมุน = สถานะกำลังโหลดทั้งส่วน — วางตัวหมุนใหญ่ไว้เหนือข้อความ กึ่งกลาง */
+.empty:has(> .spinner) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.empty > .spinner {
+  --sp: 26px;
+  --sp-w: 2.5px;
+}
+
+/* ปุ่มที่กำลังทำงาน (aria-busy) — ตัวหมุนเล็กนำหน้าข้อความ ซ่อนไอคอนเดิมของปุ่มไว้ระหว่างนั้น
+   และกันกดซ้ำ ใช้สีตัวอักษรของปุ่มเอง จึงเห็นชัดทั้งบนปุ่มขาวและปุ่มสีแบรนด์ทั้งสองธีม */
+button[aria-busy='true'] {
+  cursor: progress !important;
+  pointer-events: none;
+}
+.btn[aria-busy='true']::before,
+.doc-slot-link[aria-busy='true']::before {
+  content: '';
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: conic-gradient(from 90deg, transparent 0deg, currentColor 300deg, currentColor 360deg);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+  animation: spin 0.75s linear infinite;
+}
+.doc-slot-link[aria-busy='true'] {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.doc-slot-link[aria-busy='true']::before {
+  width: 11px;
+  height: 11px;
+}
+.btn[aria-busy='true'] > svg {
+  display: none;
+}
+/* ปุ่มที่ disabled ระหว่างทำงานยังต้องอ่านออก — ไม่จางเท่าปุ่มที่กดไม่ได้จริง */
+.btn[aria-busy='true']:disabled {
+  opacity: 0.85;
+}
+.doc-slot-link[aria-busy='true']:disabled {
+  opacity: 1;
 }
 
 /* =========================================================== หน้าจอตอนเปิดแอป */
@@ -2585,6 +2674,25 @@ th[aria-sort] .arrow {
     width: 100%;
     transform: none !important;
     opacity: 0.55;
+  }
+
+  /* ตัวหมุนที่หยุดนิ่งยังอ่านเป็น "กำลังโหลด" ได้จากรูปวงแหวนหางไล่สี — ให้จางเข้าออกช้า ๆ แทน
+     (เปลี่ยนแค่ความทึบ ไม่มีการเคลื่อนที่ จึงไม่ขัดกับการตั้งค่าลดการเคลื่อนไหว) */
+  .spinner,
+  .btn[aria-busy='true']::before,
+  .doc-slot-link[aria-busy='true']::before {
+    animation: spinner-fade 1.4s ease-in-out infinite alternate !important;
+  }
+  .progress i::after {
+    display: none;
+  }
+}
+@keyframes spinner-fade {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.35;
   }
 }
 
