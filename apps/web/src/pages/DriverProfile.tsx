@@ -793,7 +793,7 @@ export default function DriverProfile() {
                             ประวัติเพราะแถวจริงบน drivers จะถูกเคลียร์ทิ้งเมื่อพ้นกำหนดแล้ว */}
                         {h.to_status === 'inactive' && h.status_until && (
                           <span className="muted" style={{ fontSize: 12 }}>
-                            ถึง {fmtDateShort(h.status_until)}
+                            ครบกำหนด {fmtDateShort(h.status_until)}
                           </span>
                         )}
                       </div>

@@ -1,17 +1,16 @@
 /** ฟังก์ชันจัดรูปแบบสำหรับแสดงผล */
 
 /**
- * วันที่แบบ YYYY-MM-DD ตามเวลาท้องถิ่น (ไม่ใช่ UTC)
+ * วันที่แบบ YYYY-MM-DD ตามเวลาไทยเสมอ (ไม่ใช่ UTC และไม่ขึ้นกับเขตเวลาของเครื่อง)
  *
  * new Date().toISOString().slice(0,10) ผิดในเขตเวลาไทย (UTC+7) ช่วงเที่ยงคืนถึงตี 7
  * เพราะ toISOString() แปลงเป็น UTC ก่อนเสมอ ทำให้ได้วันที่ของ "เมื่อวาน" แทนที่จะเป็น
- * "วันนี้" — ใช้ตัวนี้แทนทุกจุดที่ต้องการวันที่ปัจจุบันของผู้ใช้เป็นสตริง
+ * "วันนี้" — ใช้ตัวนี้แทนทุกจุดที่ต้องการวันที่ปัจจุบันเป็นสตริง ล็อกเป็น Asia/Bangkok ให้ตรงกับ
+ * ฐานข้อมูล (0047) แม้เครื่องผู้ใช้จะตั้งเขตเวลาผิด (en-CA ให้รูปแบบ YYYY-MM-DD)
  */
+const BKK_DATE = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok' })
 export function localISODate(d: Date = new Date()): string {
-  const y = d.getFullYear()
-  const m = String(d.getMonth() + 1).padStart(2, '0')
-  const day = String(d.getDate()).padStart(2, '0')
-  return `${y}-${m}-${day}`
+  return BKK_DATE.format(d)
 }
 
 /**

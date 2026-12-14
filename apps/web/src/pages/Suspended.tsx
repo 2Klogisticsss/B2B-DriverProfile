@@ -266,7 +266,7 @@ export default function Suspended() {
                     <td className="nowrap" style={{ fontSize: 13, textAlign: 'center' }}>
                       {d.status_until ? (
                         <>
-                          <div>ถึง {fmtDateShort(d.status_until)}</div>
+                          <div>ครบกำหนด {fmtDateShort(d.status_until)}</div>
                           <div
                             className={soon ? undefined : 'muted'}
                             style={{ fontSize: 12, color: soon ? 'var(--warn)' : undefined }}
