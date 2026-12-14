@@ -273,7 +273,9 @@ export default function Drivers() {
       if (range?.max !== undefined) query = query.lte('total_jobs', range.max)
       if (staleOnly) query = query.gt('total_jobs', 0).gt('days_since_last_job', 90)
 
-      query = query.order(sort, { ascending: asc, nullsFirst: false })
+      // id เป็นตัวตัดสินท้ายสุด — total_jobs/คะแนน ซ้ำกันเยอะ ถ้าไม่มีลำดับที่แน่นอน LIMIT/OFFSET
+      // แต่ละหน้าอาจได้ลำดับต่างกัน คนเดียวขึ้นสองหน้า บางคนไม่ขึ้นเลย
+      query = query.order(sort, { ascending: asc, nullsFirst: false }).order('id')
 
       const { data, error, count } = await query
       if (error) throw error
@@ -301,6 +303,10 @@ export default function Drivers() {
         // เป็นประเมินแล้วโดยอัตโนมัติ
         dir().in('status', ['active', 'probation']),
       ])
+
+      // นับล้มแล้วถือเป็น 0 จะได้แถบ "ประเมินแล้ว 100%" ทั้งที่ยังไม่ได้ประเมิน — ให้ขึ้น error แทน
+      const failed = [all, regular, recent, pending, scopeAll].find((r) => r.error)
+      if (failed?.error) throw failed.error
 
       return {
         all: all.count ?? 0,
@@ -340,6 +346,11 @@ export default function Drivers() {
   const total = data?.count ?? 0
   const pages = Math.ceil(total / PAGE_SIZE)
 
+  // จำนวนลดลง (เปลี่ยนสถานะ/ประเมิน) จนหน้าที่เปิดอยู่เลยหน้าสุดท้าย — กลับไปหน้าสุดท้ายที่มีจริง
+  useEffect(() => {
+    if (data && page > 0 && page >= pages) setPage(Math.max(0, pages - 1))
+  }, [data, page, pages])
+
   function toggleSort(key: SortKey) {
     if (sort === key) setAsc(!asc)
     else {
@@ -348,10 +359,13 @@ export default function Drivers() {
     }
   }
 
-  function Th({ k, children, className }: { k: SortKey; children: string; className?: string }) {
+  // เรียกเป็นฟังก์ชัน ไม่ใช่ <Th> — คอมโพเนนต์ที่ประกาศใน render เป็น type ใหม่ทุกรอบ หัวตารางจึงถูก
+  // unmount/mount ใหม่ทุกครั้ง กด Enter เรียงลำดับแล้วโฟกัสคีย์บอร์ดหลุด
+  function th(k: SortKey, children: string, className?: string) {
     const on = sort === k
     return (
       <th
+        key={k}
         className={`sortable${className ? ` ${className}` : ''}`}
         aria-sort={on ? (asc ? 'ascending' : 'descending') : undefined}
         onClick={() => toggleSort(k)}
@@ -439,13 +453,11 @@ export default function Drivers() {
         <table>
           <thead>
             <tr>
-              <Th k="full_name">พขร.</Th>
+              {th('full_name', 'พขร.')}
               <th>เบอร์โทร</th>
-              <Th k="total_jobs">เที่ยววิ่งสะสม</Th>
-              <Th k="adjusted_score" className="col-score">
-                คะแนนประเมิน
-              </Th>
-              <Th k="last_job_date">งานล่าสุด</Th>
+              {th('total_jobs', 'เที่ยววิ่งสะสม')}
+              {th('adjusted_score', 'คะแนนประเมิน', 'col-score')}
+              {th('last_job_date', 'งานล่าสุด')}
               <th className="col-action">สถานะ</th>
             </tr>
           </thead>

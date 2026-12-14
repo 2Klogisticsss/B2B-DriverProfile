@@ -145,6 +145,7 @@ export default function DriverProfile() {
 
   const history = useQuery({
     queryKey: ['driver', id, 'history', historyLimit],
+    placeholderData: (prev, q) => (q?.queryKey[1] === id ? prev : undefined), // โหลดเพิ่มแล้วตารางไม่หาย
     queryFn: async () => {
       const { data, error } = await supabase
         .from('driver_job_history')
@@ -276,7 +277,9 @@ export default function DriverProfile() {
   if (!d) {
     return (
       <main className="page">
-        <div className="note-box err">ไม่พบ พขร. รายนี้</div>
+        <div className="note-box err">
+          {driver.error ? `โหลดข้อมูลไม่สำเร็จ: ${(driver.error as Error).message}` : 'ไม่พบ พขร. รายนี้'}
+        </div>
         <button type="button" className="back-link" style={{ marginTop: 14 }} onClick={goBack}>
           <IconArrowLeft size={15} />
           ย้อนกลับ
@@ -380,7 +383,7 @@ export default function DriverProfile() {
             </div>
           )}
 
-          <div style={{ textAlign: 'right' }}>
+          <div className="profile-score">
             {d.rating_count && d.rating_count > 0 ? (
               <>
                 <div className="score score-xl">
@@ -419,7 +422,7 @@ export default function DriverProfile() {
                 )}
               </>
             ) : (
-              <div style={{ textAlign: 'right' }}>
+              <div>
                 <div className="score-none" style={{ fontSize: 15 }}>
                   ยังไม่ประเมิน
                 </div>
@@ -511,7 +514,7 @@ export default function DriverProfile() {
                   {!history.isLoading && (history.data?.length ?? 0) === 0 && (
                     <tr>
                       <td colSpan={4} className="empty">
-                        ยังไม่มีประวัติงาน
+                        {history.error ? `โหลดประวัติงานไม่สำเร็จ: ${(history.error as Error).message}` : 'ยังไม่มีประวัติงาน'}
                       </td>
                     </tr>
                   )}
@@ -570,7 +573,13 @@ export default function DriverProfile() {
             <div className="card-head">
               <h2>ประวัติการประเมิน</h2>
             </div>
-            {(reviews.data?.length ?? 0) === 0 ? (
+            {reviews.isLoading ? (
+              <div className="empty">
+                <span className="spinner" /> กำลังโหลด…
+              </div>
+            ) : reviews.error ? (
+              <div className="note-box err">โหลดประวัติการประเมินไม่สำเร็จ: {(reviews.error as Error).message}</div>
+            ) : (reviews.data?.length ?? 0) === 0 ? (
               <div className="empty">
                 ยังไม่เคยมีใครประเมิน พขร. คนนี้
                 <br />

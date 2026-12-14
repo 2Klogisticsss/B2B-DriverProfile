@@ -301,19 +301,26 @@ export default function FindDriver() {
         if (error) throw error
         return (data ?? []) as RouteSuggestion[]
       }
-      // .limit() ชัดเจน กัน PostgREST ตัดที่ค่า default (1000 แถว) แบบเงียบ ๆ — ไม่งั้น
-      // ลูกค้าที่มีงานเกิน 1,000 เที่ยวจะได้อันดับเส้นทางที่นับจากแค่บางส่วนของประวัติจริง
-      let q = supabase
-        .from('jobs')
-        .select('route_raw')
-        .not('route_raw', 'is', null)
-        .limit(10_000)
-      if (sugCustomerId) q = q.eq('customer_id', sugCustomerId)
-      if (sugVehicleTypeId) q = q.eq('vehicle_type_id', sugVehicleTypeId)
-      const { data, error } = await q
-      if (error) throw error
+      // .limit() ใหญ่ ๆ ไม่ช่วย — Supabase ตัดที่ max-rows 1000 ฝั่งเซิร์ฟเวอร์อยู่ดี ต้องไล่ .range()
+      // ไม่งั้นลูกค้าที่มีงานเกิน 1,000 เที่ยวจะได้อันดับเส้นทางที่นับจากแค่บางส่วนของประวัติจริง
+      // ponytail: เพดาน 10,000 แถว (10 คำสั่ง) — ถ้าเกินบ่อยให้ย้ายไปนับใน RPC
+      const data: { route_raw: string | null }[] = []
+      for (let from = 0; from < 10_000; from += 1000) {
+        let q = supabase
+          .from('jobs')
+          .select('route_raw')
+          .not('route_raw', 'is', null)
+          .order('id')
+          .range(from, from + 999)
+        if (sugCustomerId) q = q.eq('customer_id', sugCustomerId)
+        if (sugVehicleTypeId) q = q.eq('vehicle_type_id', sugVehicleTypeId)
+        const page = await q
+        if (page.error) throw page.error
+        data.push(...(page.data ?? []))
+        if ((page.data?.length ?? 0) < 1000) break
+      }
       const counts = new Map<string, number>()
-      for (const row of data ?? []) {
+      for (const row of data) {
         const r = String(row.route_raw ?? '').trim()
         if (r) counts.set(r, (counts.get(r) ?? 0) + 1)
       }
@@ -366,6 +373,8 @@ export default function FindDriver() {
   const results = useQuery({
     queryKey: ['fit', submitted, limit],
     enabled: !!submitted,
+    // "โหลดเพิ่ม" เปลี่ยนแค่ limit — คงผลเดิมไว้ระหว่างโหลด ไม่งั้นตารางหายแล้วหน้าเด้งขึ้นบนสุด
+    placeholderData: (prev, q) => (q?.queryKey[1] === submitted ? prev : undefined),
     queryFn: async () => {
       const { data, error } = await supabase.rpc('search_drivers', {
         p_customer_code: submitted?.customer || null,

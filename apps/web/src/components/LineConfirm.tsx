@@ -17,7 +17,11 @@ import { applyTheme, readTheme } from '../lib/theme'
  */
 const KEY = 'line-confirmed-uid'
 
+// สำรองในหน่วยความจำ — ถ้า storage ถูกบล็อก (โหมดส่วนตัวบางแบบ) ไม่งั้นจะวนกลับหน้ายืนยันไม่จบ
+let memConfirmed: string | null = null
+
 export function clearLineConfirmed() {
+  memConfirmed = null
   try {
     sessionStorage.removeItem(KEY)
   } catch {
@@ -26,6 +30,7 @@ export function clearLineConfirmed() {
 }
 
 export function markLineConfirmed(uid: string) {
+  memConfirmed = uid
   try {
     sessionStorage.setItem(KEY, uid)
   } catch {
@@ -34,6 +39,7 @@ export function markLineConfirmed(uid: string) {
 }
 
 export function isLineConfirmed(uid: string): boolean {
+  if (memConfirmed === uid) return true
   try {
     return sessionStorage.getItem(KEY) === uid
   } catch {

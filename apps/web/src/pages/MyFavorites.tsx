@@ -67,6 +67,8 @@ export default function MyFavorites() {
   })
 
   const isLoading = favIds.isLoading || drivers.isLoading
+  // โหลดไม่สำเร็จต้องบอกตรง ๆ — ไม่งั้นตารางว่างจะดูเหมือน "ไม่มีใคร" ทั้งที่แค่เน็ตหลุด
+  const loadError = (favIds.error ?? drivers.error) as Error | null
   const rows = drivers.data ?? []
 
   // กรองฝั่งเครื่องล้วน ๆ ไม่ยิง query ใหม่ทุกครั้งที่พิมพ์ — รายการ "ประจำ" ต่อคนคาดว่าเล็ก
@@ -98,6 +100,16 @@ export default function MyFavorites() {
         </div>
       </div>
 
+      {loadError && (
+
+        <div className="note-box err" style={{ marginBottom: 12 }}>
+
+          โหลดข้อมูลไม่สำเร็จ: {loadError.message}
+
+        </div>
+
+      )}
+
       <div className="tablewrap drivers-table">
         <table>
           <thead>
@@ -125,7 +137,7 @@ export default function MyFavorites() {
               />
             )}
 
-            {!isLoading && rows.length === 0 && (
+            {!isLoading && !loadError && rows.length === 0 && (
               <tr>
                 <td colSpan={6}>
                   <div className="empty">

@@ -94,21 +94,25 @@ export function normDate(v: unknown): string | null {
     if (!Number.isFinite(v)) return null
     // serial ของ Excel: 25569 คือ 1970-01-01 คิดเป็นมิลลิวินาทีแบบ UTC ล้วน
     const d = new Date(Math.round((v - 25569) * 86400 * 1000))
-    return Number.isNaN(d.getTime()) ? null : toISODate(d)
+    // ผ่าน ymd เพื่อให้ปี พ.ศ. ถูกลบ 543 ด้วย (พิมพ์ 5/9/2569 ใน Excel แล้ว Excel รับเป็นวันที่จริง)
+    return Number.isNaN(d.getTime()) ? null : ymd(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate())
   }
 
   if (v instanceof Date) {
     if (Number.isNaN(v.getTime())) return null
-    return roundToLocalDay(v)
+    const iso = roundToLocalDay(v)
+    return ymd(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)), Number(iso.slice(8, 10)))
   }
 
   const s = String(v).trim()
-  const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/)
+  // ปีขึ้นก่อน: 2026-05-09 / 2026/5/9 / 2026.05.09 (มีเวลาต่อท้ายก็ได้ — ตัดทิ้ง ไม่ปัด)
+  const iso = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/)
   if (iso) return ymd(Number(iso[1]), Number(iso[2]), Number(iso[3]))
 
   // ข้อความแบบ วัน/เดือน/ปี (แบบไทย) — ห้ามส่งให้ new Date() เพราะมันอ่านเป็น เดือน/วัน แบบ
   // อเมริกัน: '05/09/2026' (5 ก.ย.) จะกลายเป็น 9 พ.ค. เงียบ ๆ ไม่มี error
-  const dmy = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2}|\d{4})$/)
+  // มีเวลาต่อท้ายได้ ('05/09/2026 08:30') — ไม่งั้นจะตกไป new Date() ที่อ่านแบบ M/D
+  const dmy = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2}|\d{4})(?:[ T].*)?$/)
   if (dmy) {
     let y = Number(dmy[3])
     // ปีสองหลัก: 50 ขึ้นไปถือเป็น พ.ศ. ย่อ (69 = 2569) ต่ำกว่านั้นเป็น ค.ศ. ย่อ (26 = 2026)
@@ -116,8 +120,10 @@ export function normDate(v: unknown): string | null {
     return ymd(y, Number(dmy[2]), Number(dmy[1]))
   }
 
+  // รูปแบบอื่น ('May 9, 2026 14:30') — ใช้วันที่ตามเวลาท้องถิ่นแบบตัดเวลาทิ้ง ไม่ปัด
+  // (ปัดแล้วบ่ายโมงจะกลายเป็นวันถัดไป)
   const d = new Date(s)
-  return Number.isNaN(d.getTime()) ? null : roundToLocalDay(d)
+  return Number.isNaN(d.getTime()) ? null : ymd(d.getFullYear(), d.getMonth() + 1, d.getDate())
 }
 
 /** ปี/เดือน/วัน -> 'YYYY-MM-DD' รับปี พ.ศ. ได้ (เกิน 2400 ลบ 543) วันที่ที่ไม่มีจริง

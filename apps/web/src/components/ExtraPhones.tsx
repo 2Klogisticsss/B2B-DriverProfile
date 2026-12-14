@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import type { DriverPhone } from '../types/database'
 import { fmtPhone } from '../lib/format'
+import { normPhone } from '../lib/normalize'
 
 const MAX_EXTRA = 2 // เบอร์หลักอยู่ที่ drivers.phone ตำแหน่ง 1 อยู่แล้ว รวมสูงสุด 3 เบอร์
 
@@ -36,8 +37,9 @@ export default function ExtraPhones({ driverId, primaryPhone, phones }: Props) {
 
   const add = useMutation({
     mutationFn: async (phone: string) => {
-      const digits = phone.replace(/\D/g, '')
-      if (!/^[0-9]{9,10}$/.test(digits)) throw new Error('เบอร์โทรต้องเป็นตัวเลข 9-10 หลัก')
+      // normPhone เดียวกับตอนนำเข้า — 812345678 ต้องกลายเป็น 0812345678 ไม่งั้นเช็คซ้ำไม่เจอและลิงก์ tel: ผิด
+      const digits = normPhone(phone)
+      if (!digits) throw new Error('เบอร์โทรต้องเป็นตัวเลข 9-10 หลัก')
       if (digits === primaryPhone || phones.some((p) => p.phone === digits))
         throw new Error('เบอร์นี้มีอยู่แล้วของ พขร. คนนี้')
       // เลือกช่องที่ว่างจริง ไม่ใช่นับจำนวน — ถ้ามี 2 และ 3 แล้วลบ 2 ออก จะเหลือแถว

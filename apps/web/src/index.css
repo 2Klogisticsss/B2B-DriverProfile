@@ -1522,6 +1522,20 @@ button {
   font-size: 14px;
   color: inherit;
 }
+/* iOS Safari ซูมหน้าเองเมื่อแตะช่องกรอกที่ตัวอักษรเล็กกว่า 16px แล้วไม่ซูมกลับ — บนจอสัมผัส/จอแคบ
+   ใช้ 16px ไม่ล็อกการซูมด้วย maximum-scale เพราะจะทำให้ผู้ใช้ซูมอ่านเองไม่ได้
+   (ช่องรหัสผ่านตั้ง 18px ไว้แยกแล้ว ใหญ่กว่าอยู่แล้ว) */
+@media (pointer: coarse), (max-width: 640px) {
+  input:not([type='password']),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+  .extra-phones-input {
+    width: 136px !important;
+    font-size: 16px !important;
+  }
+}
 /*
   ต้องไล่ยกเว้นชนิดที่ไม่ต้องการ แทนการไล่ระบุชนิดที่ต้องการ
   เพราะ input[type='text'] จับเฉพาะแท็กที่เขียน type="text" ไว้จริง ๆ เท่านั้น
@@ -1732,6 +1746,21 @@ th.right {
    (align: 'left' | 'center' ต่อคอลัมน์) ไม่ต้องมีกฎ margin auto แบบเหมารวมทั้งตารางที่นี่
    อีกต่อไป — กฎเดิมเคยจัดกึ่งกลางแท่งโครงร่างของคอลัมน์คะแนนผิด (คอลัมน์นั้นชิดซ้ายจริง
    ตาม .col-score) เพราะ CSS มองไม่เห็นว่าคอลัมน์ไหนเป็นข้อยกเว้น */
+/* มือถือ: ตารางเลื่อนข้างในกรอบ .tablewrap อยู่แล้ว แต่ table layout แบ่งพื้นที่ให้คอลัมน์ที่ห้ามตัด
+   บรรทัด (เบอร์โทร ตัวเลข วันที่) ก่อน คอลัมน์ข้อความจึงเหลือแคบจนชื่อ พขร. ตกเป็น 3–6 บรรทัด และ
+   เหตุผลเหลือบรรทัดละคำ — กันไว้ด้วยความกว้างขั้นต่ำ ตารางจะเลื่อนข้างเพิ่มนิดหน่อยแทน */
+@media (max-width: 640px) {
+  .drivers-table td:first-child,
+  .pending-table td:first-child,
+  .suspended-table td:first-child,
+  .blacklist-table td:first-child {
+    min-width: 9.5rem;
+  }
+  .suspended-table td:nth-child(3),
+  .blacklist-table td:nth-child(3) {
+    min-width: 11rem;
+  }
+}
 td.nowrap,
 .nowrap {
   white-space: nowrap;
@@ -2161,6 +2190,7 @@ th[aria-sort] .arrow {
 /* --------------------------------------------------- อัปโหลดไฟล์ */
 .template-cta {
   display: flex;
+  flex-wrap: wrap; /* จอแคบ: ปุ่มดาวน์โหลดลงบรรทัดใหม่ แทนที่จะบีบข้อความเหลือคำละบรรทัด */
   align-items: center;
   gap: 14px;
   margin-bottom: 14px;
@@ -2337,7 +2367,22 @@ th[aria-sort] .arrow {
   font-size: 11px;
   color: var(--bad);
 }
+.profile-score {
+  text-align: right;
+}
 @media (max-width: 640px) {
+  /* หัวโปรไฟล์ในมือถือเรียงลงเป็นแนวตั้ง — คะแนนชิดซ้ายตามชื่อ ไม่ลอยกลางบรรทัด
+     และช่องเอกสารกว้างเต็มการ์ด ไม่ค้างที่ 232px แล้วเหลือที่ว่างด้านขวา */
+  .profile-score {
+    flex-basis: 100%;
+    text-align: left;
+  }
+  .profile-score p {
+    text-align: left !important;
+  }
+  .doc-slots .doc-slot-wrap {
+    width: 100%;
+  }
   .doc-slots {
     flex-basis: 100%;
     order: 3;

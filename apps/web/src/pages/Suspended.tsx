@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import type { DriverDirectoryRow, DriverStatusLogRow } from '../types/database'
-import { fmtDateShort, fmtNum, fmtPhone, suspensionRemainingLabel } from '../lib/format'
+import { fmtDateShort, fmtNum, fmtPhone, suspensionRemainingLabel, daysUntil as daysUntilDate } from '../lib/format'
 import StatusDialog from '../components/StatusDialog'
 import SkeletonRows from '../components/SkeletonRows'
 import ClearableSelect from '../components/ClearableSelect'
@@ -18,8 +18,10 @@ type SuspendedLogRow = Pick<DriverStatusLogRow, 'driver_id' | 'from_status' | 'c
 /** จำนวนวันก่อนครบกำหนด (ปัดเป็นจำนวนเต็ม) — ใช้ร่วมกันทั้งตัวกรอง "กำหนดพักงาน" ด้านล่าง
  *  และป้ายเตือนสีในตาราง (เกณฑ์ ≤3 วันของป้ายเตือนเป็นคนละเรื่องกับช่วงตัวกรอง — ป้ายเตือน
  *  บอกว่า "ต้องรีบตัดสินใจ" ส่วนตัวกรองบอกว่า "อยู่ในกลุ่มระยะเวลาไหน" จึงมีเกณฑ์ต่างกันได้) */
+// นับจากเที่ยงคืนวันนี้ (lib/format) ไม่ใช่ Date.now() — เดิมหลังเที่ยงวันตัวกรอง "≤30 วัน" รวมแถว
+// ที่ป้ายบอก "เหลืออีก 31 วัน" เพราะปัดเศษครึ่งวันคนละทางกับป้าย
 function daysUntil(dateStr: string): number {
-  return Math.round((new Date(`${dateStr}T00:00:00`).getTime() - Date.now()) / 86_400_000)
+  return daysUntilDate(dateStr) ?? 0
 }
 
 // เกณฑ์ ≤30 วันอิงตัวเลข 30 เดียวกับตัวเลือกระยะเวลาพักงานสั้นสุดในกล่องเปลี่ยนสถานะ
@@ -105,6 +107,8 @@ export default function Suspended() {
   }
 
   const isLoading = drivers.isLoading || log.isLoading
+  // โหลดไม่สำเร็จต้องบอกตรง ๆ — ไม่งั้นตารางว่างจะดูเหมือน "ไม่มีใคร" ทั้งที่แค่เน็ตหลุด
+  const loadError = (drivers.error ?? log.error) as Error | null
   const rows = drivers.data ?? []
 
   // กรองฝั่งเครื่องล้วน ๆ ไม่ยิง query ใหม่ (ดูคอมเมนต์ query "drivers" ด้านบน — จำนวนคน
@@ -161,6 +165,16 @@ export default function Suspended() {
         </div>
       </div>
 
+      {loadError && (
+
+        <div className="note-box err" style={{ marginBottom: 12 }}>
+
+          โหลดข้อมูลไม่สำเร็จ: {loadError.message}
+
+        </div>
+
+      )}
+
       <div className="tablewrap suspended-table">
         <table>
           <thead>
@@ -191,7 +205,7 @@ export default function Suspended() {
                 ]}
               />
             )}
-            {!isLoading && rows.length === 0 && (
+            {!isLoading && !loadError && rows.length === 0 && (
               <tr>
                 <td colSpan={7}>
                   <div className="empty">

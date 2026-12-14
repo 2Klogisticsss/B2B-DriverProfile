@@ -9,6 +9,7 @@
  * ย้ายมาแกะในเธรดนี้แทน เธรดหลักจึงว่างพอจะวาดสถานะ "กำลังอ่านไฟล์" และตอบสนอง
  * การคลิกได้ตามปกติ ตัวเลือกในการแกะ (cellDates/raw/defval/blankrows) ต้องเหมือน
  * ของเดิมทุกตัว ไม่งั้นวันที่จะเลื่อนเขตเวลาและคอลัมน์ว่างจะหาย
+ * raw: true ตอน read มีผลกับ CSV เท่านั้น — กัน SheetJS แปลง 05/09/2026 เป็น M/D และตัด 0 หน้าเลขบัญชี
  */
 import * as XLSX from 'xlsx'
 
@@ -22,7 +23,7 @@ export type WorkerResult = { ok: true; sheets: SheetAoa[] } | { ok: false; error
 self.onmessage = (e: MessageEvent<{ buf: ArrayBuffer }>) => {
   const post = (msg: WorkerResult) => (self as unknown as Worker).postMessage(msg)
   try {
-    const wb = XLSX.read(e.data.buf, { cellDates: false })
+    const wb = XLSX.read(e.data.buf, { cellDates: false, raw: true })
     const sheets: SheetAoa[] = wb.SheetNames.map((name) => {
       const ws = wb.Sheets[name]
       if (!ws) return { name, rows: [] }

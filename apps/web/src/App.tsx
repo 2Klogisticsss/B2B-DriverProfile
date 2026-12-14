@@ -251,7 +251,8 @@ function BootScreen() {
 }
 
 function Shell() {
-  const { session, profile, loading, canSeeActivityLog, signOut, businessLine, switchLine } = useAuth()
+  const { session, profile, loading, canSeeActivityLog, signOut, businessLine, switchLine, profileError, retryProfile } =
+    useAuth()
 
   // เปลี่ยนบัญชีในแท็บเดิม (ออกแล้วเข้าด้วยบัญชีอื่น) ต้องล้างแคชข้อมูลทิ้งทั้งหมด — แคชถูกเก็บด้วย
   // key ที่ไม่มีตัวผู้ใช้ เช่น ['customers'] ไม่ล้างจะเห็นข้อมูลของบัญชีก่อนหน้า (อาจเป็นอีกฝั่ง)
@@ -281,6 +282,27 @@ function Shell() {
   if (loading && !session) return <BootScreen />
 
   if (!session) return <Login />
+
+  if (profileError && !loading) {
+    return (
+      <main className="page" style={{ maxWidth: 520, paddingTop: 80 }}>
+        <div className="card card-pad">
+          <h1 style={{ fontSize: 19, marginTop: 0 }}>โหลดข้อมูลบัญชีไม่สำเร็จ</h1>
+          <p className="muted" style={{ fontSize: 14 }}>
+            ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่อีกครั้ง ({profileError})
+          </p>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <button className="btn btn-primary" onClick={retryProfile}>
+              ลองใหม่
+            </button>
+            <button className="btn" onClick={() => void signOut()}>
+              ออกจากระบบ
+            </button>
+          </div>
+        </div>
+      </main>
+    )
+  }
 
   // บัญชีที่ถูกปิดใช้งานยังล็อกอินผ่าน (Supabase Auth ไม่รู้จักคอลัมน์ is_active ของเรา)
   // และยังอ่านข้อมูลได้ตาม policy ที่เปิดให้ authenticated ทุกคน — ต้องกันที่นี่

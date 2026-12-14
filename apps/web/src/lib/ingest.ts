@@ -121,6 +121,11 @@ export async function ingestRows(
   // ต้องหยุดก่อนเขียนอะไรลงฐานข้อมูล (ฐานข้อมูลก็ปฏิเสธแถวผิดฝั่งอยู่แล้ว นี่คือกันชั้นแรก)
   const line = (rows[0]?.segment ?? 'B2B') as BusinessLine
   if (rows.some((r) => r.segment !== line)) throw new Error('ข้อมูลปนกันหลายฝั่งในชุดเดียว')
+  // บัญชีที่สลับแผนกได้ (0044) เปิดสองแท็บแล้วเลือกคนละแผนก — แท็บเก่ายังคิดว่าเป็นแผนกเดิม
+  // ต้องหยุด ไม่งั้นจับคู่ พขร. ของอีกแผนกแล้วเขียนบัญชีธนาคารจากไฟล์ทับได้
+  const cur = await supabase.rpc('current_line')
+  if (cur.error) throw new Error(`ตรวจแผนกของบัญชีไม่สำเร็จ: ${cur.error.message}`)
+  if (cur.data !== line) throw new Error('แผนกของบัญชีถูกเปลี่ยนจากแท็บอื่น — รีเฟรชหน้านี้ก่อนนำเข้า')
 
   const report: IngestReport = {
     totalRows: rows.length,
@@ -231,16 +236,23 @@ export async function ingestRows(
   say(55, 'ตรวจงานที่นำเข้าไปแล้ว')
 
   const hashes = unique.map((r) => r.hash)
-  const existingHashes = new Set<string>()
+  const existingJobIds = new Map<string, string>() // row_hash -> jobs.id
   for (const part of chunk(hashes, 300)) {
-    const { data, error } = await supabase.from('jobs').select('row_hash').in('row_hash', part)
+    const { data, error } = await supabase.from('jobs').select('id, row_hash').in('row_hash', part)
     if (error) {
       report.errors.push(`ตรวจงานซ้ำ: ${error.message}`)
       continue
     }
-    for (const row of data ?? []) existingHashes.add((row as { row_hash: string }).row_hash)
+    for (const row of (data ?? []) as { id: string; row_hash: string }[]) {
+      existingJobIds.set(row.row_hash, row.id)
+    }
   }
+  const existingHashes = new Set(existingJobIds.keys())
   report.alreadyInDb = existingHashes.size
+
+  // งานที่บันทึกไปแล้วแต่ขั้นผูก พขร. ไม่สำเร็จ (เน็ตหลุด/ปิดแท็บกลางทาง) — อัปโหลดไฟล์เดิมซ้ำต้อง
+  // ซ่อมได้ ไม่งั้นงานพวกนี้ถูกนับ "นำเข้าไปแล้ว" แล้วค้างไม่มีคนขับถาวร
+  await linkOrphanJobs(unique, existingJobIds, driverIds, report)
 
   const fresh = unique.filter((r) => !existingHashes.has(r.hash))
   if (fresh.length === 0) {
@@ -373,6 +385,43 @@ function driverKey(phone: string, name: string) {
  * เทียบด้วย (พขร., วันที่, เส้นทาง) ซึ่งเป็นสามช่องที่แทบไม่มีใครกลับไปแก้
  * ส่วนช่องที่แก้กันบ่อย (ทะเบียน ราคา) เอามาไล่ดูว่าต่างตรงไหน
  */
+/**
+ * ผูก พขร. ให้งานที่มีอยู่ในฐานข้อมูลแล้วแต่ยังไม่มีคนขับเลยสักคน — แตะเฉพาะงานที่ไม่มีการผูก
+ * งานที่มีคนขับอยู่แล้ว (รวมที่ถูกเปลี่ยนคนขับภายหลัง) ไม่ถูกเพิ่มคนซ้อน
+ */
+async function linkOrphanJobs(
+  rows: CleanRow[],
+  existingJobIds: Map<string, string>,
+  driverIds: Map<string, string>,
+  report: IngestReport,
+): Promise<void> {
+  const jobIds = [...existingJobIds.values()]
+  if (jobIds.length === 0) return
+  const linked = new Set<string>()
+  for (const part of chunk(jobIds, 300)) {
+    const { data, error } = await supabase.from('job_assignments').select('job_id').in('job_id', part)
+    if (error) {
+      report.errors.push(`ตรวจงานที่ยังไม่ผูก พขร.: ${error.message}`)
+      return
+    }
+    for (const r of (data ?? []) as { job_id: string }[]) linked.add(r.job_id)
+  }
+  const asgRows: { id: string; job_id: string; driver_id: string; role: string; outcome: string }[] = []
+  for (const r of rows) {
+    const jobId = existingJobIds.get(r.hash)
+    const did = driverIds.get(driverKey(r.driverPhone, r.driverName))
+    if (!jobId || !did || linked.has(jobId)) continue
+    linked.add(jobId)
+    asgRows.push({ id: await detUuid('asg', r.hash), job_id: jobId, driver_id: did, role: 'primary', outcome: 'completed' })
+  }
+  for (const part of chunk(asgRows)) {
+    const { error } = await supabase
+      .from('job_assignments')
+      .upsert(part, { onConflict: 'job_id,driver_id', ignoreDuplicates: true })
+    if (error) report.errors.push(`ผูก พขร. กับงานเดิม: ${error.message}`)
+  }
+}
+
 async function findRevisedTrips(
   fresh: CleanRow[],
   driverIds: Map<string, string>,
@@ -413,14 +462,22 @@ async function findRevisedTrips(
 
   const parts = await Promise.all(
     chunk(ids, 200).map(async (part) => {
-      const { data, error } = await supabase
-        .from('driver_job_history')
-        .select('job_id, driver_id, job_date, route_raw, plate, revenue, cost')
-        .in('driver_id', part)
-        .gte('job_date', minDate)
-        .lte('job_date', maxDate)
-      if (error) throw new Error(error.message)
-      return (data ?? []) as Hist[]
+      // PostgREST ตัดที่ 1000 แถวเงียบ ๆ — ไฟล์รายเดือน/ประวัติทั้งก้อนเกินแน่ ต้องไล่หน้า
+      const out: Hist[] = []
+      for (let from = 0; ; from += 1000) {
+        const { data, error } = await supabase
+          .from('driver_job_history')
+          .select('job_id, driver_id, job_date, route_raw, plate, revenue, cost')
+          .in('driver_id', part)
+          .gte('job_date', minDate)
+          .lte('job_date', maxDate)
+          .order('job_id')
+          .order('driver_id')
+          .range(from, from + 999)
+        if (error) throw new Error(error.message)
+        out.push(...((data ?? []) as Hist[]))
+        if ((data?.length ?? 0) < 1000) return out
+      }
     }),
   ).catch((err: Error) => {
     report.errors.push(`ตรวจเที่ยวที่ถูกแก้: ${err.message}`)
@@ -646,6 +703,11 @@ async function saveDriverAccounts(
   driverIds: Map<string, string>,
   report: IngestReport,
 ): Promise<number> {
+  if (!rows.some((r) => r.accountNo)) return 0
+  // ops เขียน PII ไม่ได้อยู่แล้ว — ข้ามเงียบ ๆ ไม่งั้นทุกไฟล์ที่มีคอลัมน์เลขบัญชีจะขึ้น "ผิดพลาดบางส่วน"
+  const pii = await supabase.rpc('can_see_pii')
+  if (pii.error || pii.data !== true) return 0
+
   const bankCodes = [...new Set(rows.map((r) => r.bank).filter(Boolean))] as string[]
   const bankIds =
     bankCodes.length > 0 ? await upsertLookup('banks', bankCodes, 'bank', report, null) : new Map<string, string>()
@@ -660,16 +722,39 @@ async function saveDriverAccounts(
   }
   if (latest.size === 0) return 0
 
-  const privateRows = [...latest.entries()].map(([driverId, r]) => ({
-    driver_id: driverId,
-    bank_id: (r.bank && bankIds.get(r.bank)) || null,
-    account_no: r.accountNo,
-    account_name: r.accountName,
-  }))
-
-  for (const part of chunk(privateRows)) {
-    const { error } = await supabase.from('driver_private').upsert(part, { onConflict: 'driver_id' })
-    if (error) report.errors.push(`บัญชีธนาคาร พขร.: ${error.message}`)
+  // "ล่าสุด" ต้องเทียบกับงานที่มีในระบบด้วย ไม่ใช่แค่ในไฟล์ — อัปไฟล์ มี.ค. ซ้ำหลังไฟล์ พ.ค.
+  // ห้ามเอาเลขบัญชีเก่ากลับมาทับ (drivers.last_job_date มี trigger อัปเดตทุกครั้งที่ผูกงาน)
+  const lastJob = new Map<string, string>()
+  for (const part of chunk([...latest.keys()], 300)) {
+    const { data, error } = await supabase.from('drivers').select('id, last_job_date').in('id', part)
+    if (error) {
+      report.errors.push(`บัญชีธนาคาร พขร.: ${error.message}`)
+      return 0
+    }
+    for (const d of data ?? []) if (d.last_job_date) lastJob.set(d.id as string, d.last_job_date as string)
   }
-  return privateRows.length
+
+  // ไม่ส่งคอลัมน์ที่ว่าง — upsert จะเอา null ไปทับค่าเดิม (เช่นไฟล์ไม่มีคอลัมน์ธนาคาร
+  // จะล้าง bank_id ของทุกคน) แบ่งกลุ่มตามชุดคอลัมน์ เพราะ bulk upsert ใช้คอลัมน์ชุดเดียวทั้งก้อน
+  const groups = new Map<string, Record<string, string>[]>()
+  for (const [driverId, r] of latest) {
+    const seen = lastJob.get(driverId)
+    if (seen && r.date < seen) continue
+    const row: Record<string, string> = { driver_id: driverId, account_no: r.accountNo! }
+    const bankId = r.bank ? bankIds.get(r.bank) : undefined
+    if (bankId) row.bank_id = bankId
+    if (r.accountName) row.account_name = r.accountName
+    const k = Object.keys(row).join(',')
+    groups.set(k, [...(groups.get(k) ?? []), row])
+  }
+
+  let saved = 0
+  for (const g of groups.values()) {
+    for (const part of chunk(g)) {
+      const { error } = await supabase.from('driver_private').upsert(part, { onConflict: 'driver_id' })
+      if (error) report.errors.push(`บัญชีธนาคาร พขร.: ${error.message}`)
+      else saved += part.length
+    }
+  }
+  return saved
 }

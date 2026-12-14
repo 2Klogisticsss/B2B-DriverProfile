@@ -148,7 +148,7 @@ export default function StatusDialog({
     <div
       className="dialog-backdrop"
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose()
+        if (e.target === e.currentTarget && !save.isPending) onClose()
       }}
     >
       <div
@@ -165,7 +165,7 @@ export default function StatusDialog({
               {driverName}
             </div>
           </div>
-          <button className="btn btn-sm btn-cancel" onClick={onClose}>
+          <button className="btn btn-sm btn-cancel" onClick={onClose} disabled={save.isPending}>
             ปิด
           </button>
         </div>
@@ -313,7 +313,7 @@ export default function StatusDialog({
           )}
 
           <div className="row" style={{ justifyContent: 'flex-end', marginTop: 18 }}>
-            <button className="btn btn-cancel" onClick={onClose}>
+            <button className="btn btn-cancel" onClick={onClose} disabled={save.isPending}>
               ยกเลิก
             </button>
             <button

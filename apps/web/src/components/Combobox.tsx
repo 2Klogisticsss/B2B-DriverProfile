@@ -89,11 +89,11 @@ export default function Combobox({
   useEffect(() => {
     if (!open) return
     const onDown = (e: MouseEvent) => {
-      if (!wrapRef.current?.contains(e.target as Node)) close()
+      if (!wrapRef.current?.contains(e.target as Node)) commitAndClose()
     }
     document.addEventListener('mousedown', onDown)
     return () => document.removeEventListener('mousedown', onDown)
-  }, [open])
+  }, [open, query])
 
   // เลื่อนรายการที่กำลังเลือกให้อยู่ในสายตา
   useEffect(() => {
@@ -119,6 +119,17 @@ export default function Combobox({
   function close() {
     setOpen(false)
     setQuery('')
+  }
+
+  // Tab/คลิกนอกกล่อง: เก็บสิ่งที่พิมพ์ไว้ ไม่ทิ้งเงียบ ๆ — เดิมพิมพ์ลูกค้าใหม่ในหน้าบันทึกงาน
+  // แล้วกด Tab ช่องจะว่าง แล้วงานถูกบันทึกโดยไม่มีลูกค้า (Escape ยังเป็นการยกเลิกเหมือนเดิม)
+  function commitAndClose() {
+    if (typed) {
+      const match = options.find((o) => o.value.toLowerCase() === typed.toLowerCase())
+      if (match) onChange(match.value)
+      else if (allowCreate) onChange(typed)
+    }
+    close()
   }
 
   function pick(i: number) {
@@ -165,7 +176,7 @@ export default function Combobox({
       e.preventDefault()
       close()
     } else if (e.key === 'Tab') {
-      close()
+      commitAndClose()
     }
   }
 

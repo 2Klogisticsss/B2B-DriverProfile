@@ -10,7 +10,7 @@ import { fmtMoney, fmtNum, localISODate } from '../lib/format'
 import Combobox, { type ComboOption } from '../components/Combobox'
 
 const EMPTY = {
-  date: localISODate(),
+  date: '',
   customer: '',
   vehicleType: '',
   plate: '',
@@ -21,11 +21,14 @@ const EMPTY = {
   cost: '',
   note: '',
 }
+// วันที่ต้องคำนวณตอนใช้ ไม่ใช่ตอนโหลด bundle — เปิดแท็บค้างข้ามคืนแล้วกด "ล้างฟอร์ม"
+// จะได้วันที่ของเมื่อวาน งานลงผิดวันโดยไม่ทันสังเกต
+const emptyForm = () => ({ ...EMPTY, date: localISODate() })
 
 export default function NewJob() {
   const { can, loading: authLoading, businessLine } = useAuth()
   const qc = useQueryClient()
-  const [form, setForm] = useState({ ...EMPTY })
+  const [form, setForm] = useState(emptyForm)
   const [touched, setTouched] = useState<Record<string, boolean>>({})
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null)
@@ -186,7 +189,7 @@ export default function NewJob() {
 
       const report = await ingestRows([{ ...rows[0]!, hash: next.hash }], { filename: 'กรอกด้วยมือ' })
 
-      if (report.errors.length > 0) {
+      if (report.jobsInserted === 0 && report.errors.length > 0) {
         setMsg({ kind: 'err', text: report.errors[0] ?? 'บันทึกไม่สำเร็จ' })
       } else if (report.jobsInserted === 0) {
         setMsg({
@@ -194,12 +197,16 @@ export default function NewJob() {
           text: 'งานนี้เคยบันทึกไว้แล้ว — วันที่ ลูกค้า ทะเบียน เบอร์ พขร. เส้นทาง และราคา ตรงกันทุกช่อง',
         })
       } else {
+        // งานลงฐานข้อมูลแล้ว — ห้ามขึ้นเป็น error เด็ดขาด ไม่งั้นผู้ใช้กดบันทึกซ้ำได้งานซ้ำ
+        // ถ้าขั้นผูก พขร. ล้ม การอัปโหลด/บันทึกครั้งถัดไปจะซ่อมให้เอง (ingest ผูกงานที่ยังไม่มีคนขับ)
         setMsg({
           kind: 'ok',
           text:
-            report.driversCreated > 0
-              ? 'บันทึกงานแล้ว และสร้างโปรไฟล์ พขร. ใหม่ให้อัตโนมัติ'
-              : 'บันทึกงานแล้ว ผูกเข้ากับโปรไฟล์ พขร. ที่มีอยู่',
+            report.errors.length > 0
+              ? `บันทึกงานแล้ว แต่มีบางขั้นไม่สำเร็จ: ${report.errors[0]}`
+              : report.driversCreated > 0
+                ? 'บันทึกงานแล้ว และสร้างโปรไฟล์ พขร. ใหม่ให้อัตโนมัติ'
+                : 'บันทึกงานแล้ว ผูกเข้ากับโปรไฟล์ พขร. ที่มีอยู่',
         })
         // คงวันที่กับลูกค้าไว้ เพราะมักบันทึกหลายเที่ยวของลูกค้าเดิมในวันเดียวกัน
         setForm({ ...EMPTY, date: form.date, customer: form.customer })
@@ -211,6 +218,12 @@ export default function NewJob() {
         // ไม่ทำแบบนี้จะโชว์ "ยังไม่มีเบอร์นี้ในระบบ" ค้างไปพักหนึ่งหลังเพิ่งสร้าง
         // พขร. ใหม่ เพราะแคชของเช็คก่อนหน้า (ตอนที่ยังไม่มี) ยังไม่หมดอายุ
         void qc.invalidateQueries({ queryKey: ['driver-by-phone'] })
+        // ลูกค้า/ประเภทรถที่เพิ่งสร้างต้องเลือกได้ทันทีในหน้านี้และหน้าหา พขร. (ไม่ต้องรอแคช 30 นาที)
+        void qc.invalidateQueries({ queryKey: ['customers'] })
+        void qc.invalidateQueries({ queryKey: ['vehicle_types'] })
+        void qc.invalidateQueries({ queryKey: ['job-customer-vehicle-pairs'] })
+        void qc.invalidateQueries({ queryKey: ['driver'] })
+        void qc.invalidateQueries({ queryKey: ['fit'] })
       }
     } catch (err) {
       setMsg({ kind: 'err', text: err instanceof Error ? err.message : String(err) })
@@ -369,6 +382,8 @@ export default function NewJob() {
                 <span className="loading-line">
                   <span className="spinner" /> กำลังตรวจ…
                 </span>
+              ) : existing.error ? (
+                <>ตรวจเบอร์ในระบบไม่สำเร็จ: {(existing.error as Error).message}</>
               ) : (existing.data?.length ?? 0) > 0 ? (
                 <>
                   <strong>พบเบอร์นี้ในระบบแล้ว</strong>
@@ -479,11 +494,15 @@ export default function NewJob() {
             <br />
             ถ้าเป็นอีกเที่ยวจริง (วิ่งเส้นเดิมซ้ำในวันเดียวกัน) กดยืนยัน ถ้าเผลอกรอกซ้ำ กดยกเลิก
             <div className="row" style={{ marginTop: 10 }}>
+              {/* type="button" — ถ้าเป็น submit ปุ่มนี้อยู่ก่อนปุ่มบันทึกใน DOM จึงเป็นปุ่ม default
+                  กด Enter ในช่องกรอกครั้งที่สองจะยืนยันงานซ้ำแทนผู้ใช้ */}
               <button
+                type="button"
                 className="btn btn-primary"
                 disabled={busy}
-                onClick={() => {
+                onClick={(e) => {
                   confirmRepeat.current = true
+                  e.currentTarget.form?.requestSubmit()
                 }}
               >
                 ยืนยัน บันทึกเป็นเที่ยวที่ {fmtNum(repeat + 1)}
@@ -516,7 +535,7 @@ export default function NewJob() {
               type="button"
               className="btn"
               onClick={() => {
-                setForm({ ...EMPTY })
+                setForm(emptyForm())
                 setTouched({})
                 setMsg(null)
               }}

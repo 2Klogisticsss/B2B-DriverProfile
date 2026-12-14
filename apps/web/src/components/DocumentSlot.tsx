@@ -116,6 +116,9 @@ export default function DocumentSlot({ driverId, docType, label, path }: Props) 
     onError: (e: Error) => {
       setConfirmDelete(false)
       setErr(translate(e.message))
+      // DB อาจถูกล้างไปแล้วแต่ลบไฟล์ล้ม — ต้องดึง path ใหม่ ไม่งั้น "เปลี่ยนรูป" จะเห็น path เก่า
+      // แล้วข้ามการเขียน DB (path === key) รูปใหม่จึงไม่ถูกผูก
+      refresh()
     },
   })
 

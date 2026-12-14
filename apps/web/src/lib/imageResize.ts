@@ -41,6 +41,9 @@ export async function cropToJpeg(
   canvas.height = outHeight
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new ImageResizeError('เบราว์เซอร์ไม่รองรับการประมวลผลรูปภาพ')
+  // JPEG ไม่มีความโปร่งใส — ไม่ปูพื้นขาวก่อน ส่วนโปร่งใสของ PNG จะกลายเป็นสีดำ
+  ctx.fillStyle = '#fff'
+  ctx.fillRect(0, 0, outWidth, outHeight)
   ctx.drawImage(
     bitmap,
     crop.x,

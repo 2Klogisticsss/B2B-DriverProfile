@@ -142,7 +142,7 @@ export default function Upload() {
       // และตัวเลขมาเป็น number ซึ่งแปลงได้โดยไม่ผ่านเขตเวลาและไม่ผ่านรูปแบบการแสดงผล
       // ถ้าปล่อยให้เป็นสตริงตามรูปแบบในไฟล์ วันที่จะเลื่อนไป 1 วันในเขตเวลา UTC+7
       const XLSX = await import('xlsx')
-      const wb = XLSX.read(await file.arrayBuffer(), { cellDates: false })
+      const wb = XLSX.read(await file.arrayBuffer(), { cellDates: false, raw: true })
       return wb.SheetNames.map((name) => {
         const ws = wb.Sheets[name]
         return {
@@ -333,7 +333,7 @@ export default function Upload() {
             <div className="template-cta-icon">
               <IconFile size={20} />
             </div>
-            <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ flex: '1 1 14rem', minWidth: 0 }}>
               <b>ยังไม่มีไฟล์ข้อมูล?</b>
               <p className="muted" style={{ margin: '2px 0 0', fontSize: 13 }}>
                 ดาวน์โหลดเทมเพลตนี้ไปกรอกได้เลย หัวตารางตรงกับที่ระบบจัดเตรียมไว้แล้วทุกคอลัมน์
@@ -505,6 +505,9 @@ export default function Upload() {
                   </li>
                 ))}
               </ul>
+              <button className="btn" style={{ marginTop: 10 }} onClick={() => setStage('idle')}>
+                เลือกไฟล์อื่น
+              </button>
             </div>
           )}
 

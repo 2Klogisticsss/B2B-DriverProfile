@@ -87,6 +87,10 @@ export default function RatingDialog({
       // อันดับในหน้าหา พขร. เพื่อเข้ารับงานใช้คะแนนจริงเป็นตัวเรียงหลัก ต้องล้างด้วย
       // ไม่งั้นให้คะแนนเสร็จแล้วกลับไปดูอันดับจะยังเป็นของก่อนให้คะแนน
       void qc.invalidateQueries({ queryKey: ['fit'] })
+      // ผลค้นหาในหน้ารอประเมิน / หน้า พขร. ประจำ ยังโชว์ "ยังไม่เคยประเมิน" พร้อมปุ่มประเมิน
+      // ถ้าไม่ล้าง ผู้ใช้จะประเมินคนเดิมซ้ำ (ระบบยอมให้ซ้ำ) ค่าเฉลี่ยเพี้ยน
+      void qc.invalidateQueries({ queryKey: ['pending-search'] })
+      void qc.invalidateQueries({ queryKey: ['favorites'] })
       onClose()
     },
     onError: (e: Error) => setErr(translate(e.message)),
@@ -96,7 +100,7 @@ export default function RatingDialog({
     <div
       className="dialog-backdrop"
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose()
+        if (e.target === e.currentTarget && !submit.isPending) onClose()
       }}
     >
       <div className="dialog" role="dialog" aria-modal="true" aria-label="ประเมิน พขร.">
@@ -107,7 +111,7 @@ export default function RatingDialog({
               {jobLabel ?? 'ประเมินภาพรวมทั้งการทำงาน — ไม่ผูกกับเที่ยวใดเที่ยวหนึ่ง'}
             </div>
           </div>
-          <button className="btn btn-sm btn-cancel" onClick={onClose}>
+          <button className="btn btn-sm btn-cancel" onClick={onClose} disabled={submit.isPending}>
             ปิด
           </button>
         </div>
@@ -160,7 +164,7 @@ export default function RatingDialog({
           )}
 
           <div className="row" style={{ justifyContent: 'flex-end' }}>
-            <button className="btn btn-cancel" onClick={onClose}>
+            <button className="btn btn-cancel" onClick={onClose} disabled={submit.isPending}>
               ยกเลิก
             </button>
             <button

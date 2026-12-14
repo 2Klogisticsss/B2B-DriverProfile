@@ -78,6 +78,8 @@ export default function Blacklist() {
   }
 
   const isLoading = drivers.isLoading || log.isLoading
+  // โหลดไม่สำเร็จต้องบอกตรง ๆ — ไม่งั้นตารางว่างจะดูเหมือน "ไม่มีใคร" ทั้งที่แค่เน็ตหลุด
+  const loadError = (drivers.error ?? log.error) as Error | null
   const rows = drivers.data ?? []
 
   // กรองฝั่งเครื่อง จับแค่ชื่อ/เบอร์โทร ไม่รวมเหตุผล (เหตุผลเดียวกับหน้าพักงาน — ดูคอมเมนต์
@@ -113,6 +115,16 @@ export default function Blacklist() {
         </div>
       </div>
 
+      {loadError && (
+
+        <div className="note-box err" style={{ marginBottom: 12 }}>
+
+          โหลดข้อมูลไม่สำเร็จ: {loadError.message}
+
+        </div>
+
+      )}
+
       <div className="tablewrap blacklist-table">
         <table>
           <thead>
@@ -141,7 +153,7 @@ export default function Blacklist() {
                 ]}
               />
             )}
-            {!isLoading && rows.length === 0 && (
+            {!isLoading && !loadError && rows.length === 0 && (
               <tr>
                 <td colSpan={6}>
                   <div className="empty">

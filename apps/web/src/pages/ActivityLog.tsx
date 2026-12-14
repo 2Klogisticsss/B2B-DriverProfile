@@ -236,6 +236,7 @@ export default function ActivityLog() {
         .from('activity_log')
         .select('*', { count: 'exact' })
         .order('at', { ascending: false })
+        .order('id')
         .range(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE - 1)
 
       if (actorId) query = query.eq('actor_id', actorId)

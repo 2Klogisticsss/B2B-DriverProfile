@@ -98,6 +98,7 @@ export default function PendingRatings() {
         .from('drivers_pending_review')
         .select('*', { count: 'exact' })
         .order('total_jobs', { ascending: false })
+        .order('id') // ตัวตัดสินท้ายสุด กันคนซ้ำ/หายข้ามหน้า (total_jobs ซ้ำกันเยอะ)
         .range(page * PAGE, page * PAGE + PAGE - 1)
 
       const range = JOB_RANGE_OPTIONS.find((o) => o.value === jobRange)
@@ -112,6 +113,11 @@ export default function PendingRatings() {
   })
 
   const pages = Math.ceil((data?.count ?? 0) / PAGE)
+
+  // ประเมินคนสุดท้ายของหน้าสุดท้ายแล้ว หน้านั้นหายไป — กลับไปหน้าสุดท้ายที่มีจริง
+  useEffect(() => {
+    if (data && page > 0 && page >= pages) setPage(Math.max(0, pages - 1))
+  }, [data, page, pages])
 
   const pick = (which: 'jobs' | 'days', value: string) => {
     if (which === 'jobs') setJobRange(value)
