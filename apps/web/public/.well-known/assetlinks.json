@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "th.co.twoklogistics.driverprofile",
+      "sha256_cert_fingerprints": [
+        "80:D3:D9:86:67:A7:98:23:F8:7F:94:AB:34:DE:56:D0:73:9F:81:4E:F8:60:56:EB:79:03:FC:68:23:0C:01:A7"
+      ]
+    }
+  }
+]

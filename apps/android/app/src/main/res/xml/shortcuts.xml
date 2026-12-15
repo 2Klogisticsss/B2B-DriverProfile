@@ -1,0 +1,18 @@
+<shortcuts xmlns:android='http://schemas.android.com/apk/res/android'>
+    <shortcut android:shortcutId='shortcut0' android:enabled='true' android:icon='@drawable/shortcut_0' android:shortcutShortLabel='@string/shortcut_short_name_0' android:shortcutLongLabel='@string/shortcut_name_0'>
+        <intent android:action='android.intent.action.MAIN' android:targetPackage='th.co.twoklogistics.driverprofile' android:targetClass='th.co.twoklogistics.driverprofile.LauncherActivity' android:data='https://2klogistics-b2b-driverprofile.pages.dev/find' />
+        <categories android:name='android.intent.category.LAUNCHER' />
+    </shortcut>
+    <shortcut android:shortcutId='shortcut1' android:enabled='true' android:icon='@drawable/shortcut_1' android:shortcutShortLabel='@string/shortcut_short_name_1' android:shortcutLongLabel='@string/shortcut_name_1'>
+        <intent android:action='android.intent.action.MAIN' android:targetPackage='th.co.twoklogistics.driverprofile' android:targetClass='th.co.twoklogistics.driverprofile.LauncherActivity' android:data='https://2klogistics-b2b-driverprofile.pages.dev/drivers' />
+        <categories android:name='android.intent.category.LAUNCHER' />
+    </shortcut>
+    <shortcut android:shortcutId='shortcut2' android:enabled='true' android:icon='@drawable/shortcut_2' android:shortcutShortLabel='@string/shortcut_short_name_2' android:shortcutLongLabel='@string/shortcut_name_2'>
+        <intent android:action='android.intent.action.MAIN' android:targetPackage='th.co.twoklogistics.driverprofile' android:targetClass='th.co.twoklogistics.driverprofile.LauncherActivity' android:data='https://2klogistics-b2b-driverprofile.pages.dev/jobs/new' />
+        <categories android:name='android.intent.category.LAUNCHER' />
+    </shortcut>
+    <shortcut android:shortcutId='shortcut3' android:enabled='true' android:icon='@drawable/shortcut_3' android:shortcutShortLabel='@string/shortcut_short_name_3' android:shortcutLongLabel='@string/shortcut_name_3'>
+        <intent android:action='android.intent.action.MAIN' android:targetPackage='th.co.twoklogistics.driverprofile' android:targetClass='th.co.twoklogistics.driverprofile.LauncherActivity' android:data='https://2klogistics-b2b-driverprofile.pages.dev/pending' />
+        <categories android:name='android.intent.category.LAUNCHER' />
+    </shortcut>
+</shortcuts>

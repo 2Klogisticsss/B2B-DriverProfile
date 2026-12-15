@@ -1,0 +1,72 @@
+{
+  "packageId": "th.co.twoklogistics.driverprofile",
+  "host": "2klogistics-b2b-driverprofile.pages.dev",
+  "name": "2K Driver Profile",
+  "launcherName": "2K Driver",
+  "display": "standalone",
+  "themeColor": "#0B131D",
+  "themeColorDark": "#000000",
+  "navigationColor": "#0B131D",
+  "navigationColorDark": "#0B131D",
+  "navigationDividerColor": "#0B131D",
+  "navigationDividerColorDark": "#0B131D",
+  "backgroundColor": "#060B12",
+  "enableNotifications": false,
+  "startUrl": "/",
+  "iconUrl": "https://2klogistics-b2b-driverprofile.pages.dev/icon-512.png",
+  "maskableIconUrl": "https://2klogistics-b2b-driverprofile.pages.dev/icon-maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "C:/Users/ADMIN/2k-driver-android-key/release.keystore",
+    "alias": "driverprofile"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [
+    {
+      "name": "หา พขร. เพื่อเข้ารับงาน",
+      "shortName": "หา พขร.",
+      "url": "https://2klogistics-b2b-driverprofile.pages.dev/find",
+      "chosenIconUrl": "https://2klogistics-b2b-driverprofile.pages.dev/icon-192.png"
+    },
+    {
+      "name": "รายชื่อ พขร.",
+      "shortName": "รายชื่อ",
+      "url": "https://2klogistics-b2b-driverprofile.pages.dev/drivers",
+      "chosenIconUrl": "https://2klogistics-b2b-driverprofile.pages.dev/icon-192.png"
+    },
+    {
+      "name": "บันทึกงาน",
+      "shortName": "บันทึกงาน",
+      "url": "https://2klogistics-b2b-driverprofile.pages.dev/jobs/new",
+      "chosenIconUrl": "https://2klogistics-b2b-driverprofile.pages.dev/icon-192.png"
+    },
+    {
+      "name": "รอประเมิน",
+      "shortName": "รอประเมิน",
+      "url": "https://2klogistics-b2b-driverprofile.pages.dev/pending",
+      "chosenIconUrl": "https://2klogistics-b2b-driverprofile.pages.dev/icon-192.png"
+    }
+  ],
+  "generatorApp": "unknown",
+  "webManifestUrl": "https://2klogistics-b2b-driverprofile.pages.dev/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://2klogistics-b2b-driverprofile.pages.dev/",
+  "minSdkVersion": 24,
+  "orientation": "default",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "protocolHandlers": [],
+  "fileHandlers": [],
+  "launchHandlerClientMode": "",
+  "displayOverride": [],
+  "appVersion": "1.0.0"
+}
