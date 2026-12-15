@@ -12,7 +12,9 @@ const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       staleTime: 60_000,
-      refetchOnWindowFocus: false,
+      // กลับเข้าแอป/แท็บ → ดึงใหม่เฉพาะข้อมูลที่เก่ากว่า staleTime — สำรองให้ช่อง realtime (App.tsx)
+      // ที่มือถืออาจตัดตอนพักแอปไว้นาน ๆ
+      refetchOnWindowFocus: true,
       retry: 1,
     },
   },

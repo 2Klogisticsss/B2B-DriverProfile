@@ -339,6 +339,33 @@ function Shell() {
     })
   }, [session])
 
+  // ข้อมูลสด: ฐานข้อมูลส่งสัญญาณทุกครั้งที่มีคนแก้ข้อมูล (migration 0048) → ดึงหน้าที่เปิดอยู่ใหม่
+  // สัญญาณถี่ ๆ (นำเข้าไฟล์) ถูกรวบให้ดึงไม่เกินทุก 2 วินาที ไม่ดึงลิงก์รูปเอกสารใหม่ (ลิงก์เดิมยังใช้ได้
+  // ดึงใหม่ = รูปกะพริบ) หลุดแล้วต่อกลับได้ (มือถือพักแอป/เน็ตหลุด) ดึงใหม่หนึ่งรอบ เผื่อพลาดสัญญาณ
+  useEffect(() => {
+    if (IS_DEMO || !uid) return
+    let timer: number | undefined
+    let joined = false
+    const refresh = () => {
+      timer ??= window.setTimeout(() => {
+        timer = undefined
+        void qc.invalidateQueries({ predicate: (q) => q.queryKey[0] !== 'driver-document-url' })
+      }, 2000)
+    }
+    const ch = supabase
+      .channel('data-changes', { config: { private: true } })
+      .on('broadcast', { event: 'changed' }, refresh)
+      .subscribe((status) => {
+        if (status !== 'SUBSCRIBED') return
+        if (joined) refresh()
+        joined = true
+      })
+    return () => {
+      clearTimeout(timer)
+      void supabase.removeChannel(ch)
+    }
+  }, [uid, qc])
+
   if (loading && !session) return <BootScreen status="กำลังตรวจสอบการเข้าสู่ระบบ…" />
 
   if (!session) return <Login />

@@ -32,7 +32,7 @@
 
 | ส่วน | ที่อยู่ใน Dashboard | หมายเหตุ |
 |---|---|---|
-| ฐานข้อมูล (Postgres) | Table Editor / SQL Editor | โครงสร้างทั้งหมดมาจาก `supabase/migrations/0001` ถึง `0047` รันตามลำดับใน SQL Editor |
+| ฐานข้อมูล (Postgres) | Table Editor / SQL Editor | โครงสร้างทั้งหมดมาจาก `supabase/migrations/0001` ถึง `0048` รันตามลำดับใน SQL Editor |
 | ระบบล็อกอิน | Authentication > Users | ผู้ใช้ล็อกอินด้วยอีเมลและรหัสผ่าน |
 | รูปเอกสาร พขร. | Storage > `driver-documents` | เป็น bucket ส่วนตัว (private) รับเฉพาะไฟล์ JPEG ไม่เกิน 5 MB |
 

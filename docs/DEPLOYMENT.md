@@ -469,6 +469,8 @@ select
 | 0044 | `line_switchers` — เลือกฝั่งตอนเข้าสู่ระบบ |
 | 0045 | ปิดช่องโหว่ (profiles guard, บัญชีใหม่ inactive, ratings guard, bucket จำกัดชนิดไฟล์) |
 | **0046** | trigger ตัวนับถูกต้องทุกกรณี (upsert/MERGE/พร้อมกัน) — เดิมเขียนเป็น 0044 แล้วเปลี่ยนเลขเพราะชน |
+| 0047 | ปลดพักงานตั้งแต่ 00:00 น. เวลาไทยของวันครบกำหนด |
+| 0048 | ข้อมูลสด: trigger ส่งสัญญาณ Realtime Broadcast ช่อง private `data-changes` (≤1 ข้อความ/transaction) แอปรับแล้วดึงหน้าที่เปิดอยู่ใหม่ (`App.tsx`) |
 
 ตรวจว่า production มี migration ล่าสุดหรือยัง (ตัวอย่าง):
 
