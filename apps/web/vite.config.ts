@@ -36,6 +36,10 @@ function serveDemoData(mode: string): Plugin {
 }
 
 export default defineConfig(({ mode }) => ({
+  // Windows: build จาก d:\ (ตัวเล็ก) แล้ว <style> ใน index.html (หน้าโหลด) พัง — ปลั๊กอิน
+  // html-inline-proxy ของ Vite เก็บแคชด้วย path จาก cwd แต่ค้นด้วย path ตัวใหญ่ D:/ จึงหาไม่เจอ
+  // ("No matching HTML proxy module found") บังคับ root เป็นอักษรไดรฟ์ตัวใหญ่ให้ตรงกันเสมอ
+  root: process.cwd().replace(/^[a-z]:/, (d) => d.toUpperCase()),
   plugins: [react(), serveDemoData(mode)],
   resolve: {
     alias: {

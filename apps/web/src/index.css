@@ -71,6 +71,17 @@
   --btn-primary-fx: 0 6px 16px -10px rgba(10, 111, 168, 0.7); /* เงาใต้ปุ่มหลัก */
   --thead-edge: none; /* ขอบบนสว่างของหัวตาราง — เฉพาะโหมดมืด */
   --card-fx: none; /* แสงจาง ๆ ที่หัวการ์ด — เฉพาะโหมดมืด */
+  /* ภาษาภาพเดียวกับหน้า login: การ์ดมีเส้นแสงบาง ๆ กลางขอบบน, เมนูที่เปิดอยู่ไล่เฉด,
+     แถบค่าไล่เฉด, พื้นหน้ามีแสงแบรนด์จาง ๆ ด้านบน (โหมดสว่างวาดบน body เลื่อนไปกับหน้า
+     ไม่ใช้เลเยอร์ fixed — ดูเหตุผลที่ body::before) */
+  --card-bg: linear-gradient(90deg, transparent 12%, rgba(15, 151, 225, 0.32) 50%, transparent 88%) top /
+      100% 1px no-repeat,
+    var(--surface);
+  --ground-top: radial-gradient(1200px 440px at 50% -140px, rgba(15, 151, 225, 0.16), transparent 70%);
+  --nav-active-bg: linear-gradient(90deg, #d7edfb, #eef7fd);
+  --meter-fill: linear-gradient(90deg, #0a6fa8, #1497df);
+  --meter-glow: none;
+  --topbar-bg: rgba(255, 255, 255, 0.84);
   --scrim: rgba(10, 25, 38, 0.55); /* ฉากหลังตอนเปิดกล่องโต้ตอบ */
 
   /* ตัวหนังสือบนพื้นสีทึบ — โหมดมืดสีแบรนด์/สีแดงสว่างขึ้นมาก ตัวหนังสือขาวบนพื้นพวกนี้
@@ -153,13 +164,22 @@
     --shadow-lg: 0 2px 8px rgba(0, 0, 0, 0.5), 0 36px 72px -30px rgba(0, 0, 0, 0.95),
       inset 0 1px 0 rgba(255, 255, 255, 0.06);
 
-    --ground-fx: radial-gradient(900px 520px at 88% -12%, rgba(56, 169, 240, 0.1), transparent 62%),
-      radial-gradient(760px 480px at 6% 106%, rgba(56, 169, 240, 0.055), transparent 58%);
+    --ground-fx: radial-gradient(1200px 520px at 50% -16%, rgba(56, 169, 240, 0.13), transparent 66%),
+      radial-gradient(760px 620px at 100% -6%, rgba(99, 102, 241, 0.1), transparent 62%),
+      radial-gradient(820px 620px at -4% 108%, rgba(34, 211, 238, 0.07), transparent 60%);
     --ground-fx-show: block;
     --nav-active-fx: inset 0 0 0 1px rgba(56, 169, 240, 0.28);
     --btn-primary-fx: 0 8px 22px -12px rgba(56, 169, 240, 0.9);
     --thead-edge: inset 0 1px 0 rgba(255, 255, 255, 0.045);
     --card-fx: linear-gradient(180deg, rgba(255, 255, 255, 0.032), rgba(255, 255, 255, 0) 96px);
+    --card-bg: linear-gradient(90deg, transparent 12%, rgba(127, 205, 248, 0.42) 50%, transparent 88%) top /
+        100% 1px no-repeat,
+      linear-gradient(180deg, rgba(56, 169, 240, 0.07), rgba(56, 169, 240, 0) 160px), var(--surface);
+    --ground-top: none;
+    --nav-active-bg: linear-gradient(90deg, rgba(56, 169, 240, 0.24), rgba(56, 169, 240, 0.07));
+    --meter-fill: linear-gradient(90deg, #2f9be6, #8fd6fb);
+    --meter-glow: 0 0 10px rgba(56, 169, 240, 0.45);
+    --topbar-bg: rgba(9, 15, 23, 0.82);
     --scrim: rgba(2, 6, 12, 0.72);
 
     --on-brand: #06202e;
@@ -211,13 +231,22 @@
   --shadow-lg: 0 2px 8px rgba(0, 0, 0, 0.5), 0 36px 72px -30px rgba(0, 0, 0, 0.95),
     inset 0 1px 0 rgba(255, 255, 255, 0.06);
 
-  --ground-fx: radial-gradient(900px 520px at 88% -12%, rgba(56, 169, 240, 0.1), transparent 62%),
-    radial-gradient(760px 480px at 6% 106%, rgba(56, 169, 240, 0.055), transparent 58%);
+  --ground-fx: radial-gradient(1200px 520px at 50% -16%, rgba(56, 169, 240, 0.13), transparent 66%),
+    radial-gradient(760px 620px at 100% -6%, rgba(99, 102, 241, 0.1), transparent 62%),
+    radial-gradient(820px 620px at -4% 108%, rgba(34, 211, 238, 0.07), transparent 60%);
   --ground-fx-show: block;
   --nav-active-fx: inset 0 0 0 1px rgba(56, 169, 240, 0.28);
   --btn-primary-fx: 0 8px 22px -12px rgba(56, 169, 240, 0.9);
   --thead-edge: inset 0 1px 0 rgba(255, 255, 255, 0.045);
   --card-fx: linear-gradient(180deg, rgba(255, 255, 255, 0.032), rgba(255, 255, 255, 0) 96px);
+  --card-bg: linear-gradient(90deg, transparent 12%, rgba(127, 205, 248, 0.42) 50%, transparent 88%) top /
+      100% 1px no-repeat,
+    linear-gradient(180deg, rgba(56, 169, 240, 0.07), rgba(56, 169, 240, 0) 160px), var(--surface);
+  --ground-top: none;
+  --nav-active-bg: linear-gradient(90deg, rgba(56, 169, 240, 0.24), rgba(56, 169, 240, 0.07));
+  --meter-fill: linear-gradient(90deg, #2f9be6, #8fd6fb);
+  --meter-glow: 0 0 10px rgba(56, 169, 240, 0.45);
+  --topbar-bg: rgba(9, 15, 23, 0.82);
   --scrim: rgba(2, 6, 12, 0.72);
 
   --on-brand: #06202e;
@@ -249,6 +278,8 @@ body,
 body {
   margin: 0;
   background-color: var(--ground);
+  background-image: var(--ground-top);
+  background-repeat: no-repeat;
   color: var(--ink);
   font-family: var(--f-brand);
   font-size: 14.5px;
@@ -431,12 +462,16 @@ h3 {
   text-decoration: none;
 }
 .nav a.active {
-  background: var(--brand-soft);
+  background: var(--nav-active-bg);
   color: var(--brand-strong);
   font-weight: 500;
   /* ขอบในบาง ๆ สีแบรนด์ — บนพื้นมืด พื้นสี --brand-soft อย่างเดียวยังดูจมไปกับแถบข้าง
      เส้นขอบทำให้เมนูที่เปิดอยู่ "ลอย" ขึ้นมาอ่านได้ทันที (โหมดสว่างเป็น none) */
-  box-shadow: var(--nav-active-fx);
+  box-shadow: inset 3px 0 0 var(--brand), var(--nav-active-fx);
+}
+/* แถบบนจอเล็กเรียงแนวนอน — ขีดสีอยู่ด้านล่างแทนด้านซ้าย */
+.topbar .nav a.active {
+  box-shadow: inset 0 -2px 0 var(--brand), var(--nav-active-fx);
 }
 .nav a svg {
   flex-shrink: 0;
@@ -567,7 +602,9 @@ h3 {
 /* --- แถบบนสำหรับจอเล็ก --- */
 .topbar {
   display: flex;
-  background: var(--sidebar-bg);
+  background: var(--topbar-bg);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
   border-bottom: 1px solid var(--line);
   position: sticky;
   top: 0;
@@ -601,6 +638,30 @@ h3 {
   margin: 0 auto;
   padding: 24px 22px 72px;
 }
+/* เปลี่ยนหน้าแล้วเนื้อหาลอยขึ้นมาทีละชั้น — backwards (ไม่ใช่ both) เพื่อให้จบแล้วไม่เหลือ
+   transform ค้าง ไม่งั้นกล่องโต้ตอบ position: fixed ข้างในจะยึดตำแหน่งกับการ์ดแทนหน้าจอ */
+.page > * {
+  animation: page-rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+.page > :nth-child(2) {
+  animation-delay: 0.05s;
+}
+.page > :nth-child(3) {
+  animation-delay: 0.1s;
+}
+.page > :nth-child(n + 4) {
+  animation-delay: 0.15s;
+}
+@keyframes page-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.sidebar .brand-mark .logo,
+.topbar .brand-mark .logo {
+  box-shadow: 0 8px 18px -8px rgba(15, 151, 225, 0.75), 0 1px 3px rgba(15, 23, 42, 0.18);
+}
 .page-head {
   display: flex;
   flex-wrap: wrap;
@@ -618,10 +679,8 @@ h3 {
 
 /* =========================================================== ชิ้นส่วน */
 .card {
-  background-color: var(--surface);
-  /* ไล่เฉดสว่างบาง ๆ จากหัวการ์ดลงมา 96px — แผ่นการ์ดในโหมดมืดจึงดูเป็นวัสดุที่รับแสง
-     จากด้านบน ไม่ใช่สี่เหลี่ยมสีเดียวทึบ ๆ (โหมดสว่างเป็น none) */
-  background-image: var(--card-fx);
+  /* เส้นแสงกลางขอบบน + ไล่เฉดแสงแบรนด์จากหัวการ์ด (โหมดมืด) — ชุดเดียวกับการ์ดหน้า login */
+  background: var(--card-bg);
   border: 1px solid var(--line);
   border-radius: var(--r-lg);
   box-shadow: var(--shadow-sm);
@@ -951,8 +1010,10 @@ h3 {
   padding: 18px 32px 24px;
 }
 .line-confirm .line-confirm-actions .btn-primary {
-  background: var(--lc);
-  border-color: var(--lc);
+  background: linear-gradient(135deg, #1b74c4, #14549c);
+}
+.line-confirm.express .line-confirm-actions .btn-primary {
+  background: linear-gradient(135deg, #7c3aed, #5b21b6);
 }
 .line-confirm-foot {
   margin: -10px 0 0;
@@ -1585,6 +1646,11 @@ input[type='password'] {
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.02em;
+  /* ไล่เฉดจากสีตัวอักษรลงไปสีแบรนด์ — ตัวเลขนำของหน้าเด่นแบบเดียวกับชื่อแบรนด์ในหน้า login */
+  background: linear-gradient(180deg, var(--ink) 35%, var(--brand-strong));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 .hero-lbl {
   font-size: 13px;
@@ -1634,7 +1700,8 @@ input[type='password'] {
 .meter-track > i {
   display: block;
   height: 100%;
-  background: var(--brand-strong);
+  background: var(--meter-fill);
+  box-shadow: var(--meter-glow);
   border-radius: 0 5px 5px 0;
   min-width: 0;
 }
@@ -1764,17 +1831,31 @@ label {
   cursor: not-allowed;
 }
 .btn-primary {
-  /* ใช้เฉดเข้ม ไม่ใช่สีแบรนด์แท้ เพราะตัวหนังสือขาวต้องได้ 4.5:1 */
-  background: var(--brand-strong);
-  border-color: var(--brand-strong);
-  color: var(--on-brand);
-  /* แสงสีแบรนด์ใต้ปุ่มเฉพาะโหมดมืด — ปุ่มหลักมีได้ปุ่มเดียวต่อหน้าจอ ให้เป็นจุดที่
-     "เปล่งแสง" จุดเดียวของหน้า ส่วนที่เหลือเงียบหมด (โหมดสว่างเป็น none) */
-  box-shadow: var(--btn-primary-fx);
+  /* ไล่เฉดน้ำเงินเข้มชุดเดียวกับปุ่มหน้า login ทั้งสองธีม — ตัวหนังสือขาวได้ ≥ 4.8:1 ทั้งแถบ
+     (โหมดมืดเดิมเป็นฟ้าอ่อน + ตัวหนังสือเข้ม ดูคนละระบบกับหน้า login) */
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #1b74c4, #14549c);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), var(--btn-primary-fx);
+  transition: filter 0.2s ease, transform 0.08s ease, box-shadow 0.2s ease;
+}
+/* ประกายวิ่งผ่านตอนชี้ */
+.btn-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.22) 50%, transparent 65%);
+  transform: translateX(-100%);
+  transition: transform 0.7s ease;
+  pointer-events: none;
 }
 .btn-primary:hover:not(:disabled) {
-  background: var(--brand-deep);
-  border-color: var(--brand-deep);
+  filter: brightness(1.1);
+}
+.btn-primary:hover:not(:disabled)::after {
+  transform: translateX(100%);
 }
 .btn-sm {
   padding: 5px 13px;
