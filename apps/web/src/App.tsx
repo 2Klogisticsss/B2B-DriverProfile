@@ -33,6 +33,7 @@ import IdCardImport from './pages/IdCardImport'
 import { ID_CARD_IMPORT_ENABLED } from './lib/idCardImport'
 import NewJob from './pages/NewJob'
 import ActivityLog from './pages/ActivityLog'
+import { useSplash } from './lib/splash'
 
 /**
  * อักษรย่อสำหรับ avatar กลม — เอาตัวแรกของคำแรกกับคำที่สอง ถ้ามีคำเดียวก็ตัด 2 ตัวแรก
@@ -235,19 +236,10 @@ function NavLinks() {
  * กลางพื้นที่ว่างทั้งจอซึ่งดูเหมือนหน้าค้างมากกว่าหน้ากำลังโหลด จึงใส่โลโก้กับชื่อ
  * ระบบกำกับให้รู้ว่ากำลังเข้าระบบอะไรอยู่ และใช้แถบความคืบหน้าแทนวงกลมหมุน
  */
+// หน้าโหลดจริงอยู่ใน index.html (#splash) — ตรงนี้แค่ค้างมันไว้ระหว่างยังไม่รู้ session/profile
 function BootScreen() {
-  return (
-    <div className="boot">
-      <div className="boot-inner">
-        <img className="boot-logo" src="/logo-sidebar.png" alt="" aria-hidden="true" />
-        <span className="boot-brand">
-          <span className="accent">2K</span> Driver Profile
-        </span>
-        <span className="boot-bar" role="progressbar" aria-label="กำลังโหลดระบบ" />
-        <span className="boot-note">กำลังเตรียมระบบ…</span>
-      </div>
-    </div>
-  )
+  useSplash()
+  return null
 }
 
 function Shell() {

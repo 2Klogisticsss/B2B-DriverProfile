@@ -19,8 +19,107 @@
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"
     />
+    <style>
+      /* หน้าโหลดตอนเปิดระบบ — อยู่ที่นี่ ไม่ใช่ใน index.css เพราะต้องขึ้นตั้งแต่เฟรมแรก ก่อน JS/CSS
+         ของแอปโหลดเสร็จ (เดิมจอขาวโล่งระหว่างรอ) React แค่สั่งซ่อน/แสดงผ่าน lib/splash.ts
+         โทนมืดเสมอ ไม่ตามธีม — หน้า login และหน้ายืนยันแผนกบังคับโหมดมืด (สูตรพื้นหลังเดียวกับ
+         .login-page) ถ้าหน้าโหลดตามธีมสว่าง จะเปลี่ยนสีวูบตอนส่งต่อ */
+      html, body { margin: 0; }
+      #splash {
+        --bt-ground: #060b12; --bt-top: #0c1e2d; --bt-mid: #09131d;
+        --bt-glow: rgba(56, 169, 240, 0.22); --bt-ring: rgba(233, 239, 247, 0.09);
+        --bt-brand: #38a9f0; --bt-accent: #7fcdf8; --bt-ink: #e9eff7; --bt-muted: #8b9cae;
+        --bt-track: rgba(233, 239, 247, 0.12); --bt-halo: rgba(56, 169, 240, 0.4);
+        position: fixed; inset: 0; z-index: 2147483000;
+        display: grid; place-items: center; padding: 24px;
+        overflow: hidden; isolation: isolate;
+        font-family: Prompt, system-ui, -apple-system, 'Segoe UI', sans-serif;
+        color: var(--bt-ink);
+        background-color: var(--bt-ground);
+        background-image:
+          radial-gradient(ellipse 640px 500px at 50% 46%, var(--bt-glow), transparent 70%),
+          radial-gradient(ellipse 1300px 680px at 50% -18%, var(--bt-glow), transparent 64%),
+          linear-gradient(180deg, var(--bt-top), var(--bt-mid) 70%);
+        opacity: 1; visibility: visible;
+        /* แสดงซ้ำ (เช่นหลังกดเข้าสู่ระบบ) หน่วง 0.15 วิ — โหลดเร็วกว่านั้นจะไม่เห็นกะพริบ */
+        transition: opacity 0.3s ease 0.15s, visibility 0s;
+      }
+      #splash.boot-out {
+        opacity: 0; visibility: hidden; pointer-events: none;
+        transition: opacity 0.45s ease, visibility 0s linear 0.45s;
+      }
+      #splash::before {
+        content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+        background-image: repeating-radial-gradient(circle at 50% 46%, transparent 0 139px, var(--bt-ring) 139px 140px);
+        -webkit-mask-image: radial-gradient(circle at 50% 46%, transparent 18%, #000 32%, transparent 68%);
+        mask-image: radial-gradient(circle at 50% 46%, transparent 18%, #000 32%, transparent 68%);
+      }
+      #splash::after {
+        content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+        background: radial-gradient(ellipse at 50% 46%, transparent 65%, rgba(0, 0, 0, 0.22) 100%);
+      }
+      .boot-inner { display: flex; flex-direction: column; align-items: center; text-align: center; }
+      .boot-mark { position: relative; width: 76px; height: 76px; margin-bottom: 22px; }
+      .boot-mark img {
+        display: block; width: 100%; height: 100%; border-radius: 20px;
+        box-shadow: 0 18px 40px -14px rgba(15, 151, 225, 0.6), 0 2px 6px rgba(16, 40, 66, 0.14);
+      }
+      /* วงรัศมีหายใจช้า ๆ รอบโลโก้ — บอกว่าระบบกำลังทำงาน โดยไม่ต้องมีตัวหมุน */
+      .boot-mark::before {
+        content: ''; position: absolute; inset: -12px; border-radius: 30px;
+        border: 1px solid var(--bt-halo);
+        animation: boot-breathe 2.4s ease-in-out infinite;
+      }
+      .boot-brand { margin: 0; font-size: 21px; font-weight: 600; letter-spacing: 0.01em; }
+      .boot-brand b { color: var(--bt-accent); font-weight: 600; }
+      .boot-sub { margin: 6px 0 0; font-size: 13.5px; color: var(--bt-muted); }
+      /* แถบความคืบหน้าโผล่หลัง 0.35 วิ — เปิดเร็วจะเห็นแค่โลโก้นิ่ง ๆ ไม่มีอะไรวูบ */
+      .boot-bar {
+        position: relative; width: 168px; height: 3px; margin-top: 26px;
+        border-radius: 999px; background: var(--bt-track); overflow: hidden;
+        opacity: 0; animation: boot-fade 0.3s ease 0.35s forwards;
+      }
+      .boot-bar::after {
+        content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 40%; border-radius: inherit;
+        background: linear-gradient(90deg, var(--bt-brand), var(--bt-accent));
+        animation: boot-sweep 1.15s ease-in-out infinite;
+      }
+      /* โหลดเกิน 10 วิ (เน็ตช้า/ไฟล์แอปโหลดไม่ขึ้น) — บอกทางออก แทนที่จะหมุนเงียบไปเรื่อย ๆ */
+      .boot-slow {
+        margin: 14px 0 0; max-width: 290px; font-size: 12.5px; line-height: 1.6; color: var(--bt-muted);
+        opacity: 0; animation: boot-fade 0.4s ease 10s forwards;
+      }
+      .boot-foot {
+        position: absolute; left: 0; right: 0; bottom: max(22px, env(safe-area-inset-bottom));
+        text-align: center; font-size: 12px; letter-spacing: 0.08em; color: var(--bt-muted);
+      }
+      @keyframes boot-fade { to { opacity: 1; } }
+      @keyframes boot-sweep { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+      @keyframes boot-breathe {
+        0%, 100% { transform: scale(0.94); opacity: 0.25; }
+        50% { transform: scale(1.04); opacity: 0.9; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #splash, #splash.boot-out { transition: none; }
+        .boot-mark::before { animation: none; opacity: 0.5; transform: none; }
+        .boot-bar { animation: none; opacity: 1; }
+        .boot-bar::after { animation: none; width: 100%; opacity: 0.55; }
+        .boot-slow { animation-duration: 0.01ms; }
+      }
+    </style>
   </head>
   <body>
+    <div id="splash" role="status" aria-label="กำลังโหลดระบบ">
+      <div class="boot-inner">
+        <div class="boot-mark"><img src="/logo-sidebar.png" width="76" height="76" alt="" /></div>
+        <p class="boot-brand"><b>2K</b> Driver Profile</p>
+        <p class="boot-sub">ระบบโปรไฟล์ ประวัติงาน และประเมินพนักงานขับรถ</p>
+        <div class="boot-bar"></div>
+        <p class="boot-slow">ใช้เวลานานกว่าปกติ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต หรือรีเฟรชหน้านี้</p>
+        <noscript><p class="boot-sub">ต้องเปิด JavaScript ในเบราว์เซอร์จึงจะใช้งานระบบได้</p></noscript>
+      </div>
+      <div class="boot-foot">2Klogistics</div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -317,6 +317,13 @@ h3 {
   display: flex;
   flex-direction: column;
   min-height: 100%;
+  /* เข้าสู่ระบบจากหน้ายืนยันแผนก (โหมดมืด) แล้วค่อย ๆ จางเข้า ไม่ตัดฉับเปลี่ยนสีทั้งจอ */
+  animation: app-in 0.35s ease-out both;
+}
+@keyframes app-in {
+  from {
+    opacity: 0;
+  }
 }
 
 .demo-bar {
@@ -2607,80 +2614,6 @@ button[aria-busy='true'] {
   opacity: 1;
 }
 
-/* =========================================================== หน้าจอตอนเปิดแอป */
-.boot {
-  min-height: 100dvh;
-  display: grid;
-  place-items: center;
-  padding: 24px;
-}
-.boot-inner {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  animation: boot-in 0.45s ease-out both;
-}
-@keyframes boot-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-.boot-logo {
-  width: 60px;
-  height: 60px;
-  border-radius: 14px;
-  object-fit: cover;
-  box-shadow: var(--shadow);
-}
-.boot-brand {
-  font-size: 19px;
-  font-weight: 600;
-  color: var(--ink);
-}
-.boot-brand .accent {
-  color: var(--brand-strong);
-}
-/* แถบความคืบหน้าแบบไม่รู้เปอร์เซ็นต์ — กวาดไปมาแทนวงกลมหมุน อ่านเป็น "ระบบกำลัง
-   ทำงานอยู่" ได้ชัดกว่าและดูสงบกว่าในจอที่ยังว่างทั้งหน้า */
-.boot-bar {
-  position: relative;
-  width: 176px;
-  height: 3px;
-  margin-top: 4px;
-  border-radius: var(--r-pill);
-  background: var(--line);
-  overflow: hidden;
-}
-.boot-bar::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 40%;
-  border-radius: inherit;
-  background: var(--brand);
-  animation: boot-sweep 1.15s ease-in-out infinite;
-}
-@keyframes boot-sweep {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(250%);
-  }
-}
-.boot-note {
-  font-size: 13px;
-  color: var(--muted);
-}
-
 .dialog-backdrop {
   position: fixed;
   inset: 0;
@@ -2711,14 +2644,6 @@ button[aria-busy='true'] {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-  }
-
-  /* กฎด้านบนหยุดแอนิเมชันที่เฟรมสุดท้าย ซึ่งของแถบตอนเปิดแอปคือตำแหน่งที่กวาดพ้น
-     ขอบไปแล้ว = แถบว่างเปล่า ดูเหมือนระบบค้าง จึงตรึงเป็นแถบเต็มแทน */
-  .boot-bar::after {
-    width: 100%;
-    transform: none !important;
-    opacity: 0.55;
   }
 
   /* ตัวหมุนที่หยุดนิ่งยังอ่านเป็น "กำลังโหลด" ได้จากรูปวงแหวนหางไล่สี — ให้จางเข้าออกช้า ๆ แทน
