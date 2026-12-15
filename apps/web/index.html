@@ -20,101 +20,154 @@
       href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"
     />
     <style>
-      /* หน้าโหลดตอนเปิดระบบ — อยู่ที่นี่ ไม่ใช่ใน index.css เพราะต้องขึ้นตั้งแต่เฟรมแรก ก่อน JS/CSS
-         ของแอปโหลดเสร็จ (เดิมจอขาวโล่งระหว่างรอ) React แค่สั่งซ่อน/แสดงผ่าน lib/splash.ts
-         โทนมืดเสมอ ไม่ตามธีม — หน้า login และหน้ายืนยันแผนกบังคับโหมดมืด (สูตรพื้นหลังเดียวกับ
-         .login-page) ถ้าหน้าโหลดตามธีมสว่าง จะเปลี่ยนสีวูบตอนส่งต่อ */
+      /* =====================================================================
+         ฉากหลังแบรนด์ + หน้าโหลด — อยู่ที่นี่ ไม่ใช่ใน index.css เพราะหน้าโหลดต้องขึ้นตั้งแต่เฟรมแรก
+         ก่อน JS/CSS ของแอปมาถึง (เดิมจอขาวโล่งระหว่างรอ) และ .brand-bg ใช้ร่วมกับหน้า login
+         กับหน้ายืนยันแผนก (components/BrandBg.tsx) จึงส่งต่อกันได้เนียนทุกพิกเซล
+         โทนมืดเสมอ ไม่ตามธีม เพราะหน้า login/ยืนยันแผนกบังคับโหมดมืดอยู่แล้ว
+         แอนิเมชันขยับแค่ transform/opacity (ให้ GPU ทำ) ตั้งใจให้ช้าและเงียบ ไม่แย่งสายตา
+         ===================================================================== */
       html, body { margin: 0; }
-      #splash {
-        --bt-ground: #060b12; --bt-top: #0c1e2d; --bt-mid: #09131d;
-        --bt-glow: rgba(56, 169, 240, 0.22); --bt-ring: rgba(233, 239, 247, 0.09);
-        --bt-brand: #38a9f0; --bt-accent: #7fcdf8; --bt-ink: #e9eff7; --bt-muted: #8b9cae;
-        --bt-track: rgba(233, 239, 247, 0.12); --bt-halo: rgba(56, 169, 240, 0.4);
-        position: fixed; inset: 0; z-index: 2147483000;
-        display: grid; place-items: center; padding: 24px;
-        overflow: hidden; isolation: isolate;
-        font-family: Prompt, system-ui, -apple-system, 'Segoe UI', sans-serif;
-        color: var(--bt-ink);
-        background-color: var(--bt-ground);
+      .brand-bg {
+        position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+        background-color: #060b12;
         background-image:
-          radial-gradient(ellipse 640px 500px at 50% 46%, var(--bt-glow), transparent 70%),
-          radial-gradient(ellipse 1300px 680px at 50% -18%, var(--bt-glow), transparent 64%),
-          linear-gradient(180deg, var(--bt-top), var(--bt-mid) 70%);
+          radial-gradient(ellipse 1300px 680px at 50% -18%, rgba(56, 169, 240, 0.2), transparent 64%),
+          linear-gradient(180deg, #0c1e2d, #09131d 70%);
+      }
+      .brand-bg > i { position: absolute; display: block; }
+      /* แสงออโรร่า 3 ดวง ลอยช้า ๆ คนละจังหวะ — ฟ้าแบรนด์กลางจอ, ฟ้าอมเขียวล่างซ้าย, คราม ๆ บนขวา */
+      .bg-glow-a, .bg-glow-b, .bg-glow-c { border-radius: 50%; }
+      .bg-glow-a {
+        width: 980px; height: 760px; left: 50%; top: 46%; margin: -380px 0 0 -490px;
+        background: radial-gradient(closest-side, rgba(56, 169, 240, 0.3), transparent);
+        animation: bg-breathe 9s ease-in-out infinite alternate; animation-delay: var(--bg-t, 0s);
+      }
+      .bg-glow-b {
+        width: 820px; height: 820px; left: -260px; bottom: -340px;
+        background: radial-gradient(closest-side, rgba(34, 211, 238, 0.14), transparent);
+        animation: bg-drift-b 26s ease-in-out infinite alternate; animation-delay: var(--bg-t, 0s);
+      }
+      .bg-glow-c {
+        width: 760px; height: 760px; right: -240px; top: -300px;
+        background: radial-gradient(closest-side, rgba(99, 102, 241, 0.16), transparent);
+        animation: bg-drift-c 32s ease-in-out infinite alternate; animation-delay: var(--bg-t, 0s);
+      }
+      /* วงแหวนบาง ๆ นิ่ง ๆ จางออกจากกลางจอ (นึกถึงรัศมีเส้นทาง) */
+      .bg-rings {
+        inset: 0;
+        background-image: repeating-radial-gradient(circle at 50% 46%, transparent 0 139px, rgba(233, 239, 247, 0.07) 139px 140px);
+        -webkit-mask-image: radial-gradient(circle at 50% 46%, transparent 16%, #000 30%, transparent 68%);
+        mask-image: radial-gradient(circle at 50% 46%, transparent 16%, #000 30%, transparent 68%);
+      }
+      /* คลื่นสัญญาณกระจายออกจากกลางจอทุก 3 วิ — บอกว่าระบบ "มีชีวิต" แบบนิ่ง ๆ */
+      .bg-pulse {
+        width: 1300px; height: 1300px; left: 50%; top: 46%; margin: -650px 0 0 -650px;
+        border-radius: 50%; border: 1px solid rgba(127, 205, 248, 0.4);
+        opacity: 0; transform: scale(0.06);
+        animation: bg-pulse 9s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+        animation-delay: var(--bg-t, 0s);
+      }
+      .bg-pulse.p2 { animation-delay: calc(var(--bg-t, 0s) + 3s); }
+      .bg-pulse.p3 { animation-delay: calc(var(--bg-t, 0s) + 6s); }
+      .bg-vignette { inset: 0; background: radial-gradient(ellipse at 50% 46%, transparent 60%, rgba(0, 0, 0, 0.32) 100%); }
+      @keyframes bg-breathe { from { transform: scale(0.92); opacity: 0.8; } to { transform: scale(1.06); opacity: 1; } }
+      @keyframes bg-drift-b { from { transform: translate(0, 0); } to { transform: translate(180px, -120px) scale(1.1); } }
+      @keyframes bg-drift-c { from { transform: translate(0, 0); } to { transform: translate(-200px, 140px) scale(1.08); } }
+      @keyframes bg-pulse {
+        0% { transform: scale(0.06); opacity: 0; }
+        12% { opacity: 0.55; }
+        100% { transform: scale(1); opacity: 0; }
+      }
+
+      /* ------------------------------------------------------------- หน้าโหลด */
+      #splash {
+        position: fixed; inset: 0; z-index: 2147483000; isolation: isolate;
+        display: grid; place-items: center; padding: 24px;
+        background: #060b12; color: #e9eff7;
+        font-family: Prompt, system-ui, -apple-system, 'Segoe UI', sans-serif;
         opacity: 1; visibility: visible;
         /* แสดงซ้ำ (เช่นหลังกดเข้าสู่ระบบ) หน่วง 0.15 วิ — โหลดเร็วกว่านั้นจะไม่เห็นกะพริบ */
         transition: opacity 0.3s ease 0.15s, visibility 0s;
       }
+      /* ซ่อน: รอแถบเติมเต็ม 0.3 วิก่อน (lib/splash.ts) แล้วค่อยจาง ให้เห็นว่า "เสร็จ" ไม่ใช่หายกลางทาง */
       #splash.boot-out {
         opacity: 0; visibility: hidden; pointer-events: none;
-        transition: opacity 0.45s ease, visibility 0s linear 0.45s;
-      }
-      #splash::before {
-        content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-        background-image: repeating-radial-gradient(circle at 50% 46%, transparent 0 139px, var(--bt-ring) 139px 140px);
-        -webkit-mask-image: radial-gradient(circle at 50% 46%, transparent 18%, #000 32%, transparent 68%);
-        mask-image: radial-gradient(circle at 50% 46%, transparent 18%, #000 32%, transparent 68%);
-      }
-      #splash::after {
-        content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-        background: radial-gradient(ellipse at 50% 46%, transparent 65%, rgba(0, 0, 0, 0.22) 100%);
+        transition: opacity 0.45s ease 0.3s, visibility 0s linear 0.75s;
       }
       .boot-inner { display: flex; flex-direction: column; align-items: center; text-align: center; }
       .boot-mark { position: relative; width: 76px; height: 76px; margin-bottom: 22px; }
       .boot-mark img {
         display: block; width: 100%; height: 100%; border-radius: 20px;
-        box-shadow: 0 18px 40px -14px rgba(15, 151, 225, 0.6), 0 2px 6px rgba(16, 40, 66, 0.14);
+        box-shadow: 0 18px 40px -14px rgba(15, 151, 225, 0.7), 0 2px 6px rgba(0, 0, 0, 0.35);
       }
-      /* วงรัศมีหายใจช้า ๆ รอบโลโก้ — บอกว่าระบบกำลังทำงาน โดยไม่ต้องมีตัวหมุน */
+      /* วงรัศมีหายใจรอบโลโก้ — ใช้ซ้ำที่หน้า login (.login-logo) */
       .boot-mark::before {
         content: ''; position: absolute; inset: -12px; border-radius: 30px;
-        border: 1px solid var(--bt-halo);
+        border: 1px solid rgba(56, 169, 240, 0.45);
         animation: boot-breathe 2.4s ease-in-out infinite;
       }
       .boot-brand { margin: 0; font-size: 21px; font-weight: 600; letter-spacing: 0.01em; }
-      .boot-brand b { color: var(--bt-accent); font-weight: 600; }
-      .boot-sub { margin: 6px 0 0; font-size: 13.5px; color: var(--bt-muted); }
-      /* แถบความคืบหน้าโผล่หลัง 0.35 วิ — เปิดเร็วจะเห็นแค่โลโก้นิ่ง ๆ ไม่มีอะไรวูบ */
+      .boot-brand b { color: #7fcdf8; font-weight: 600; }
+      .boot-sub { margin: 6px 0 0; font-size: 13.5px; color: #8b9cae; }
+      /* แถบโหลด: เติมเองช้า ๆ ไม่เกิน 88% ระหว่างรอ แล้ว lib/splash.ts เติมจนเต็มตอนพร้อม
+         มีประกายวิ่งในแถบให้รู้ว่ายังทำงานอยู่แม้ช่วงที่แถบแทบไม่ขยับ */
       .boot-bar {
-        position: relative; width: 168px; height: 3px; margin-top: 26px;
-        border-radius: 999px; background: var(--bt-track); overflow: hidden;
-        opacity: 0; animation: boot-fade 0.3s ease 0.35s forwards;
+        position: relative; width: 188px; height: 4px; margin-top: 28px;
+        border-radius: 999px; background: rgba(233, 239, 247, 0.1);
+        opacity: 0; animation: boot-fade 0.3s ease 0.3s forwards;
       }
-      .boot-bar::after {
-        content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 40%; border-radius: inherit;
-        background: linear-gradient(90deg, var(--bt-brand), var(--bt-accent));
-        animation: boot-sweep 1.15s ease-in-out infinite;
+      .boot-fill {
+        position: absolute; top: 0; bottom: 0; left: 0; width: 0; overflow: hidden;
+        display: block; border-radius: inherit;
+        background: linear-gradient(90deg, #1b74c4, #38a9f0 60%, #9fdcff);
+        box-shadow: 0 0 10px rgba(56, 169, 240, 0.7);
+        animation: boot-trickle 14s cubic-bezier(0.08, 0.7, 0.2, 1) 0.3s forwards;
       }
+      .boot-fill::after {
+        content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 60px;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.7), transparent);
+        animation: boot-shine 1.6s ease-in-out infinite;
+      }
+      .boot-status { margin: 12px 0 0; min-height: 1.5em; font-size: 12.5px; color: #8b9cae; letter-spacing: 0.01em; }
       /* โหลดเกิน 10 วิ (เน็ตช้า/ไฟล์แอปโหลดไม่ขึ้น) — บอกทางออก แทนที่จะหมุนเงียบไปเรื่อย ๆ */
       .boot-slow {
-        margin: 14px 0 0; max-width: 290px; font-size: 12.5px; line-height: 1.6; color: var(--bt-muted);
+        margin: 6px 0 0; max-width: 290px; font-size: 12.5px; line-height: 1.6; color: #8b9cae;
         opacity: 0; animation: boot-fade 0.4s ease 10s forwards;
       }
       .boot-foot {
         position: absolute; left: 0; right: 0; bottom: max(22px, env(safe-area-inset-bottom));
-        text-align: center; font-size: 12px; letter-spacing: 0.08em; color: var(--bt-muted);
+        text-align: center; font-size: 12px; letter-spacing: 0.08em; color: #8b9cae;
       }
       @keyframes boot-fade { to { opacity: 1; } }
-      @keyframes boot-sweep { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+      @keyframes boot-trickle { 0% { width: 0; } 15% { width: 34%; } 45% { width: 62%; } 100% { width: 88%; } }
+      @keyframes boot-shine { from { transform: translateX(-60px); } to { transform: translateX(200px); } }
       @keyframes boot-breathe {
         0%, 100% { transform: scale(0.94); opacity: 0.25; }
         50% { transform: scale(1.04); opacity: 0.9; }
       }
       @media (prefers-reduced-motion: reduce) {
+        .brand-bg > i, .boot-mark::before, .boot-fill::after { animation: none !important; }
+        .bg-pulse { display: none !important; }
         #splash, #splash.boot-out { transition: none; }
-        .boot-mark::before { animation: none; opacity: 0.5; transform: none; }
         .boot-bar { animation: none; opacity: 1; }
-        .boot-bar::after { animation: none; width: 100%; opacity: 0.55; }
+        .boot-fill { animation: none; width: 60%; }
         .boot-slow { animation-duration: 0.01ms; }
       }
     </style>
   </head>
   <body>
-    <div id="splash" role="status" aria-label="กำลังโหลดระบบ">
+    <div id="splash" role="status" aria-live="polite">
+      <div class="brand-bg" aria-hidden="true">
+        <i class="bg-glow-a"></i><i class="bg-glow-b"></i><i class="bg-glow-c"></i><i class="bg-rings"></i>
+        <i class="bg-pulse"></i><i class="bg-pulse p2"></i><i class="bg-pulse p3"></i><i class="bg-vignette"></i>
+      </div>
       <div class="boot-inner">
         <div class="boot-mark"><img src="/logo-sidebar.png" width="76" height="76" alt="" /></div>
         <p class="boot-brand"><b>2K</b> Driver Profile</p>
         <p class="boot-sub">ระบบโปรไฟล์ ประวัติงาน และประเมินพนักงานขับรถ</p>
-        <div class="boot-bar"></div>
+        <div class="boot-bar" aria-hidden="true"><i class="boot-fill"></i></div>
+        <p class="boot-status">กำลังโหลดระบบ…</p>
         <p class="boot-slow">ใช้เวลานานกว่าปกติ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต หรือรีเฟรชหน้านี้</p>
         <noscript><p class="boot-sub">ต้องเปิด JavaScript ในเบราว์เซอร์จึงจะใช้งานระบบได้</p></noscript>
       </div>

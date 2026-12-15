@@ -237,8 +237,8 @@ function NavLinks() {
  * ระบบกำกับให้รู้ว่ากำลังเข้าระบบอะไรอยู่ และใช้แถบความคืบหน้าแทนวงกลมหมุน
  */
 // หน้าโหลดจริงอยู่ใน index.html (#splash) — ตรงนี้แค่ค้างมันไว้ระหว่างยังไม่รู้ session/profile
-function BootScreen() {
-  useSplash()
+function BootScreen({ status }: { status: string }) {
+  useSplash(status)
   return null
 }
 
@@ -271,7 +271,7 @@ function Shell() {
     })
   }, [session])
 
-  if (loading && !session) return <BootScreen />
+  if (loading && !session) return <BootScreen status="กำลังตรวจสอบการเข้าสู่ระบบ…" />
 
   if (!session) return <Login />
 
@@ -318,7 +318,7 @@ function Shell() {
 
   // ยืนยันฝั่งทุกครั้งที่เข้าใช้งาน (ไม่รู้ฝั่ง = ไม่มี profile ข้ามไป ฐานข้อมูลไม่ส่งอะไรให้อยู่แล้ว)
   if (!IS_DEMO && !isLineConfirmed(session.user.id)) {
-    if (loading) return <BootScreen />
+    if (loading) return <BootScreen status="กำลังเตรียมข้อมูลบัญชี…" />
     if (businessLine) {
       const uid = session.user.id
       return (

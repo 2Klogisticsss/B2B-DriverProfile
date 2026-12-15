@@ -5,6 +5,7 @@ import type { BusinessLine } from '../types/database'
 import { lineLabel } from '../lib/lines'
 import LineBadge from './LineBadge'
 import { applyTheme, readTheme } from '../lib/theme'
+import BrandBg from './BrandBg'
 
 /**
  * ยืนยันฝั่งทุกครั้งที่เข้าใช้งาน — ฝั่งมาจากบัญชี (profiles.business_line)
@@ -120,6 +121,7 @@ export default function LineConfirm({
 
   return (
     <div className="login-page">
+      <BrandBg />
       <div
         className="dialog-backdrop line-confirm-backdrop"
         onKeyDown={(e) => {
