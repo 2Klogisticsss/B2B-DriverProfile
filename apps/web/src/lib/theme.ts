@@ -34,6 +34,9 @@ export function applyTheme(t: Theme) {
   const root = document.documentElement
   if (t === 'system') root.removeAttribute('data-theme')
   else root.setAttribute('data-theme', t)
+  // สีแถบสถานะของมือถือ (ตอนเปิดเป็นแอป) ให้ตามธีม — Android เลือกสีไอคอนบนแถบให้เอง
+  const dark = t === 'dark' || (t === 'system' && systemPrefersDark())
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0b131d' : '#ffffff')
 }
 
 /** ตั้งธีมก่อนหน้าจอวาดครั้งแรก กันไม่ให้กระพริบเป็นสีผิดชั่วขณะ */

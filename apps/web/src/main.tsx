@@ -26,6 +26,12 @@ function SplashGate({ children }: { children: ReactNode }) {
   return children
 }
 
+// เก็บไฟล์แอปไว้ในเครื่อง (public/sw.js) — เปิดครั้งต่อไปเร็วแบบแอปมือถือ เฉพาะเว็บจริง
+// (dev/โหมดทดลองไม่ลง ไม่งั้นแคชไฟล์ระหว่างแก้โค้ดจนงง)
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => void navigator.serviceWorker.register('/sw.js'))
+}
+
 const root = document.getElementById('root')
 if (!root) throw new Error('ไม่พบ element #root')
 

@@ -99,9 +99,21 @@ function fitFontSize(text: string): number {
   return 9
 }
 
-function Tab({ to, icon, children, count }: { to: string; icon: ReactNode; children: ReactNode; count?: number }) {
+function Tab({
+  to,
+  icon,
+  children,
+  count,
+  replace,
+}: {
+  to: string
+  icon: ReactNode
+  children: ReactNode
+  count?: number
+  replace?: boolean
+}) {
   return (
-    <NavLink to={to} className={({ isActive }) => (isActive ? 'active' : '')}>
+    <NavLink to={to} replace={replace} className={({ isActive }) => (isActive ? 'active' : '')}>
       {icon}
       <span>{children}</span>
       {count !== undefined && count > 0 && <span className="count">{fmtNum(count)}</span>}
@@ -188,7 +200,8 @@ function useFavoriteCount() {
   return data
 }
 
-function NavLinks() {
+// replace: กดจากเมนูเลื่อนออก (มือถือ) — แทนที่รายการประวัติที่เปิดเมนูไว้ ปุ่มย้อนกลับจะได้ไม่เจอหน้าเดิมซ้ำ
+function NavLinks({ replace }: { replace?: boolean }) {
   const { canSeeActivityLog } = useAuth()
   const pending = usePendingCount()
   const suspended = useSuspendedCount()
@@ -196,32 +209,32 @@ function NavLinks() {
   const favorites = useFavoriteCount()
   return (
     <nav className="nav" aria-label="เมนูหลัก">
-      <Tab to="/drivers" icon={<IconUsers />}>
+      <Tab replace={replace} to="/drivers" icon={<IconUsers />}>
         รายชื่อ พขร.
       </Tab>
-      <Tab to="/favorites" icon={<IconPin />} count={favorites}>
+      <Tab replace={replace} to="/favorites" icon={<IconPin />} count={favorites}>
         พขร. ประจำของฉัน
       </Tab>
-      <Tab to="/find" icon={<IconTarget />}>
+      <Tab replace={replace} to="/find" icon={<IconTarget />}>
         หา พขร. เพื่อเข้ารับงาน
       </Tab>
-      <Tab to="/pending" icon={<IconStar />} count={pending}>
+      <Tab replace={replace} to="/pending" icon={<IconStar />} count={pending}>
         รอประเมิน
       </Tab>
-      <Tab to="/suspended" icon={<IconPause />} count={suspended}>
+      <Tab replace={replace} to="/suspended" icon={<IconPause />} count={suspended}>
         พักงาน
       </Tab>
-      <Tab to="/blacklist" icon={<IconBan />} count={blacklisted}>
+      <Tab replace={replace} to="/blacklist" icon={<IconBan />} count={blacklisted}>
         แบล็คลิสต์
       </Tab>
-      <Tab to="/jobs/new" icon={<IconTruck />}>
+      <Tab replace={replace} to="/jobs/new" icon={<IconTruck />}>
         บันทึกงาน
       </Tab>
-      <Tab to="/upload" icon={<IconUpload />}>
+      <Tab replace={replace} to="/upload" icon={<IconUpload />}>
         อัปโหลดไฟล์
       </Tab>
       {canSeeActivityLog && (
-        <Tab to="/activity-log" icon={<IconClock />}>
+        <Tab replace={replace} to="/activity-log" icon={<IconClock />}>
           บันทึกกิจกรรม
         </Tab>
       )}
@@ -282,16 +295,25 @@ function Shell() {
   // key ที่ไม่มีตัวผู้ใช้ เช่น ['customers'] ไม่ล้างจะเห็นข้อมูลของบัญชีก่อนหน้า (อาจเป็นอีกฝั่ง)
   // จนกว่าแคชจะหมดอายุ ฐานข้อมูลไม่ได้ส่งข้อมูลข้ามฝั่งให้ แต่ของที่ค้างในเครื่องก็ต้องไม่โชว์
   const qc = useQueryClient()
-  // มือถือ: แถบข้างกลายเป็นเมนูเลื่อนออกจากซ้าย — ปิดเองเมื่อเปลี่ยนหน้า กด Esc หรือแตะพื้นหลัง
+  // มือถือ: แถบข้างกลายเป็นเมนูเลื่อนออกจากซ้าย — เปิดแล้วเพิ่มรายการประวัติไว้หนึ่งชั้น ปุ่มย้อนกลับ
+  // ของ Android จึงปิดเมนูแทนการออกจากหน้า (แบบแอปทั่วไป) ปิดด้วยวิธีอื่นก็ย้อนชั้นนั้นทิ้งด้วย
   const [menuOpen, setMenuOpen] = useState(false)
   const { pathname } = useLocation()
-  useEffect(() => setMenuOpen(false), [pathname])
+  const openMenu = () => {
+    history.pushState(history.state, '')
+    setMenuOpen(true)
+  }
+  const closeMenu = () => history.back() // popstate ด้านล่างปิดให้
+  useEffect(() => setMenuOpen(false), [pathname]) // กดเมนูไปหน้าอื่น (replace ทับชั้นที่เพิ่มไว้แล้ว)
   useEffect(() => {
     if (!menuOpen) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMenuOpen(false)
+    const onPop = () => setMenuOpen(false)
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && history.back()
+    window.addEventListener('popstate', onPop)
     document.addEventListener('keydown', onKey)
     document.body.style.overflow = 'hidden'
     return () => {
+      window.removeEventListener('popstate', onPop)
       document.removeEventListener('keydown', onKey)
       document.body.style.overflow = ''
     }
@@ -402,8 +424,18 @@ function Shell() {
       )}
 
       <div className="shell">
-        {menuOpen && <div className="drawer-backdrop" onClick={() => setMenuOpen(false)} />}
-        <aside className={menuOpen ? 'sidebar open' : 'sidebar'}>
+        {menuOpen && <div className="drawer-backdrop" onClick={closeMenu} />}
+        <aside
+          className={menuOpen ? 'sidebar open' : 'sidebar'}
+          // แตะเมนูของหน้าที่เปิดอยู่แล้ว — แค่ปิดเมนู ไม่ต้องเปลี่ยนหน้า
+          onClickCapture={(e) => {
+            const a = (e.target as HTMLElement).closest('a')
+            if (menuOpen && a && new URL(a.href).pathname === pathname) {
+              e.preventDefault()
+              closeMenu()
+            }
+          }}
+        >
           <div className="brand-mark">
             <img className="logo" src="/logo-sidebar.png" alt="" aria-hidden="true" />
             <span className="txt">
@@ -414,7 +446,7 @@ function Shell() {
             </span>
           </div>
 
-          <NavLinks />
+          <NavLinks replace={menuOpen} />
 
           <div className="sidebar-foot">
             <div style={{ marginBottom: 14 }}>
@@ -437,7 +469,13 @@ function Shell() {
                   )}
                 </span>
               </div>
-              <button className="signout" onClick={() => void signOut()}>
+              <button
+                className="signout"
+                onClick={() => {
+                  setMenuOpen(false) // ไม่งั้นหน้า login ค้าง overflow: hidden ที่เมนูตั้งไว้
+                  void signOut()
+                }}
+              >
                 <IconLogout size={14} />
                 ออกจากระบบ
               </button>
@@ -492,7 +530,7 @@ function Shell() {
           </Routes>
         </div>
       </div>
-      <TabBar menuOpen={menuOpen} onMenu={() => setMenuOpen((o) => !o)} />
+      <TabBar menuOpen={menuOpen} onMenu={menuOpen ? closeMenu : openMenu} />
     </div>
   )
 }

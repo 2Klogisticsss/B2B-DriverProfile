@@ -6,3 +6,7 @@
   Content-Security-Policy: frame-ancestors 'none'
   Referrer-Policy: strict-origin-when-cross-origin
   X-Content-Type-Options: nosniff
+
+# service worker ต้องไม่ค้างในแคช ไม่งั้นแก้แล้วเครื่องผู้ใช้ไม่รู้
+/sw.js
+  Cache-Control: no-cache

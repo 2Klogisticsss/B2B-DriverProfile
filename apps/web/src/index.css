@@ -672,7 +672,6 @@ h3 {
     box-sizing: content-box;
     padding: 3px 16px;
     border-radius: 999px;
-    transition: background 0.2s ease;
   }
   .tabbar .active {
     color: var(--brand-strong);
@@ -727,6 +726,29 @@ h3 {
     z-index: 59;
     background: rgba(2, 6, 12, 0.55);
     animation: fade-in 0.2s ease;
+  }
+}
+/* ความรู้สึกแบบแอป: ไม่มีกรอบสีฟ้าตอนแตะ ไม่เผลอลากคลุมข้อความเมนูตอนกดค้าง และมีการตอบสนองตอนกด */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+.tabbar,
+.nav,
+.btn,
+.badge-btn {
+  -webkit-user-select: none;
+  user-select: none;
+}
+.tabbar > a:active svg,
+.tabbar > button:active svg {
+  transform: scale(0.9);
+}
+.tabbar svg {
+  transition: background 0.2s ease, transform 0.12s ease;
+}
+@media (max-width: 640px) {
+  .cards tbody tr:active {
+    background: var(--brand-soft);
   }
 }
 @keyframes drawer-in {
