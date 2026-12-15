@@ -16,6 +16,8 @@ import * as XLSX from 'xlsx'
 export interface SheetAoa {
   name: string
   rows: unknown[][]
+  /** แถวแรกของชีตใน Excel (นับจาก 0) — SheetJS ตัดแถวว่างด้านบนทิ้ง ต้องบวกกลับตอนบอกเลขแถว */
+  firstRow: number
 }
 
 export type WorkerResult = { ok: true; sheets: SheetAoa[] } | { ok: false; error: string }
@@ -26,9 +28,10 @@ self.onmessage = (e: MessageEvent<{ buf: ArrayBuffer }>) => {
     const wb = XLSX.read(e.data.buf, { cellDates: false, raw: true })
     const sheets: SheetAoa[] = wb.SheetNames.map((name) => {
       const ws = wb.Sheets[name]
-      if (!ws) return { name, rows: [] }
+      if (!ws) return { name, rows: [], firstRow: 0 }
       return {
         name,
+        firstRow: ws['!ref'] ? XLSX.utils.decode_range(ws['!ref']).s.r : 0,
         rows: XLSX.utils.sheet_to_json<unknown[]>(ws, {
           header: 1,
           defval: null,

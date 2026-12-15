@@ -11,6 +11,9 @@
  */
 import type { BusinessLine } from '../types/database'
 
+/** พขร. ในแถวตัวอย่าง — หน้าอัปโหลดใช้ค่านี้ปฏิเสธแถวตัวอย่างที่ลืมลบ ไม่ให้กลายเป็นคนขับปลอมในระบบ */
+export const EXAMPLE_DRIVER = { name: 'สมชาย ใจดี', phone: '0812345678' }
+
 interface TemplateCol {
   header: string
   width: number
@@ -25,8 +28,8 @@ const B2B_COLS: TemplateCol[] = [
   { header: 'ลูกค้า', width: 20, example: 'บริษัท ตัวอย่าง จำกัด' },
   { header: 'ประเภทรถ', width: 12, example: '4W' },
   { header: 'ทะเบียน', width: 12, example: '1กก-1234 กทม' },
-  { header: 'ชื่อ พขร.', width: 20, example: 'สมชาย ใจดี' },
-  { header: 'เบอร์โทร พขร.', width: 14, example: '0812345678' },
+  { header: 'ชื่อ พขร.', width: 20, example: EXAMPLE_DRIVER.name },
+  { header: 'เบอร์โทร พขร.', width: 14, example: EXAMPLE_DRIVER.phone },
   { header: 'เส้นทาง (Route)', width: 28, example: 'กรุงเทพฯ → ระยอง' },
   { header: 'ราคารับ', width: 12, example: 5000 },
   { header: 'ราคาจ่าย', width: 12, example: 4200 },
@@ -40,9 +43,9 @@ const EXPRESS_COLS: TemplateCol[] = [
   { header: 'ประเภทรถ', width: 10, example: '6W7.2' },
   { header: 'ชื่อเส้นทาง', width: 16, example: 'AYA-PLK' },
   { header: 'เส้นทาง (Route)', width: 28, example: 'ลาดหลุมแก้ว-พิษณุโลก' },
-  { header: 'ชื่อพขร', width: 20, example: 'สมชาย ใจดี' },
+  { header: 'ชื่อพขร', width: 20, example: EXAMPLE_DRIVER.name },
   { header: 'ทะเบียน', width: 12, example: '70-1234' },
-  { header: 'เบอร์โทร', width: 14, example: '0812345678' },
+  { header: 'เบอร์โทร', width: 14, example: EXAMPLE_DRIVER.phone },
 ]
 
 const TEMPLATES: Record<BusinessLine, { cols: TemplateCol[]; required: string[]; file: string }> = {

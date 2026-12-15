@@ -53,9 +53,8 @@ export interface IngestReport {
   vehicleTypesCreated: number
   revised: RevisedTrip[]
   /**
-   * จำนวน พขร. ที่บันทึก/อัปเดตเลขบัญชีธนาคาร — เป็น PII เขียนได้เฉพาะ admin/hr
-   * ถ้าผู้ใช้เป็น ops จะเขียนไม่ผ่าน RLS ตัวเลขนี้จึงอาจน้อยกว่าจำนวนที่ไฟล์มีจริง
-   * ดู errors ประกอบถ้าตัวเลขนี้เป็น 0 ทั้งที่ไฟล์มีคอลัมน์เลขบัญชี
+   * จำนวน พขร. ที่บันทึก/อัปเดตเลขบัญชีธนาคารสำเร็จ — เป็น PII เขียนได้เฉพาะ admin/hr
+   * ผู้ใช้ role อื่นข้ามขั้นนี้ไปเลย (ได้ 0) และแถวที่เก่ากว่างานล่าสุดในระบบจะไม่ถูกเขียนทับ
    */
   driverAccountsSaved: number
   errors: string[]
@@ -212,14 +211,14 @@ export async function ingestRows(
     })
     vehicleIds.set(p, id)
   }
-  if (newVehicles.length) {
-    for (const part of chunk(newVehicles)) {
-      const { error } = await supabase
-        .from('vehicles')
-        .upsert(part, { onConflict: 'business_line,plate', ignoreDuplicates: true })
-      if (error) report.errors.push(`ทะเบียนรถ: ${error.message}`)
-    }
-    report.vehiclesCreated = newVehicles.length
+  for (const part of chunk(newVehicles)) {
+    // .select() คืนเฉพาะแถวที่สร้างจริง — ตัวเลขในรายงานต้องเป็น "สร้างสำเร็จ" ไม่ใช่ "พยายามสร้าง"
+    const { data, error } = await supabase
+      .from('vehicles')
+      .upsert(part, { onConflict: 'business_line,plate', ignoreDuplicates: true })
+      .select('id')
+    if (error) report.errors.push(`ทะเบียนรถ: ${error.message}`)
+    else report.vehiclesCreated += data?.length ?? 0
   }
 
   // -------------------------------------------------------------- พขร.
@@ -237,6 +236,7 @@ export async function ingestRows(
 
   const hashes = unique.map((r) => r.hash)
   const existingJobIds = new Map<string, string>() // row_hash -> jobs.id
+  // 300 hash = URL ~20KB — วัดกับ production แล้ว (2026-12-15) 20KB ผ่าน 40KB ได้ 400 ห้ามขยายก้อนนี้
   for (const part of chunk(hashes, 300)) {
     const { data, error } = await supabase.from('jobs').select('id, row_hash').in('row_hash', part)
     if (error) {
@@ -307,6 +307,7 @@ export async function ingestRows(
   )
 
   let done = 0
+  let failedRows = 0
   for (const part of chunk(jobRows)) {
     // .select() คืนเฉพาะแถวที่ insert จริง — แถวที่ชน row_hash (อีกคนอัปโหลดไฟล์ทับกันพร้อมกัน)
     // ถูก ignore ไม่ถูกนับ ตัวเลข "บันทึกใหม่" จึงตรงกับฐานข้อมูลจริง
@@ -316,6 +317,7 @@ export async function ingestRows(
       .select('id')
     if (error) {
       report.errors.push(`บันทึกงาน: ${error.message}`)
+      failedRows += part.length
     } else {
       report.jobsInserted += data?.length ?? 0
     }
@@ -353,7 +355,7 @@ export async function ingestRows(
       .update({
         row_inserted: report.jobsInserted,
         row_skipped: report.alreadyInDb + report.duplicateInFile,
-        row_failed: report.errors.length,
+        row_failed: failedRows, // จำนวนแถว ไม่ใช่จำนวนข้อความ error
         status: report.errors.length ? 'failed' : 'done',
         finished_at: new Date().toISOString(),
       })
@@ -571,13 +573,14 @@ async function upsertLookup(
     })),
   )
   for (const part of chunk(rows)) {
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from(table)
       .upsert(part, { onConflict: line ? 'business_line,code' : 'code', ignoreDuplicates: true })
+      .select('id')
     if (error) report.errors.push(`${table}: ${error.message}`)
+    else if (counter) report[counter] += data?.length ?? 0
   }
   for (const r of rows) map.set(r.code, r.id)
-  if (counter) report[counter] = missing.length
   return map
 }
 
@@ -673,14 +676,13 @@ async function resolveDrivers(
     byPhone.set(phone, [...candidates, { id, full_name: name }])
   }
 
-  if (toCreate.length) {
-    for (const part of chunk(toCreate)) {
-      const { error } = await supabase
-        .from('drivers')
-        .upsert(part, { onConflict: 'business_line,phone,full_name', ignoreDuplicates: true })
-      if (error) report.errors.push(`สร้าง พขร.: ${error.message}`)
-    }
-    report.driversCreated = toCreate.length
+  for (const part of chunk(toCreate)) {
+    const { data, error } = await supabase
+      .from('drivers')
+      .upsert(part, { onConflict: 'business_line,phone,full_name', ignoreDuplicates: true })
+      .select('id')
+    if (error) report.errors.push(`สร้าง พขร.: ${error.message}`)
+    else report.driversCreated += data?.length ?? 0
   }
 
   return result
@@ -694,9 +696,9 @@ async function resolveDrivers(
  * ถ้า พขร. คนหนึ่งมีบัญชีหลายเลขในไฟล์ (เปลี่ยนธนาคารระหว่างทาง) ใช้แถวที่มี
  * วันที่ล่าสุดเป็นตัวชี้ขาด ตรงกับตรรกะใน etl_excel.py ทุกประการ
  *
- * driver_private เป็น PII เขียนได้เฉพาะ admin/hr (ดู can_see_pii() ในฐานข้อมูล)
- * ถ้าผู้ใช้เป็น ops การเขียนจะถูก RLS ปฏิเสธ — ปล่อยให้ error ไปโผล่ใน report.errors
- * แทนที่จะหยุดการนำเข้าทั้งหมด เพราะข้อมูลหลัก (งาน/พขร.) สำคัญกว่าบัญชีธนาคาร
+ * driver_private เป็น PII เขียนได้เฉพาะ admin/hr (ดู can_see_pii() ในฐานข้อมูล) — role อื่นข้ามไปเลย
+ * ส่วน error อื่นไปโผล่ใน report.errors แทนที่จะหยุดการนำเข้าทั้งหมด เพราะข้อมูลหลัก
+ * (งาน/พขร.) สำคัญกว่าบัญชีธนาคาร
  */
 async function saveDriverAccounts(
   rows: CleanRow[],

@@ -20,6 +20,7 @@ import {
 import type { ColumnMap, Field } from './sourceProfiles'
 import type { BusinessLine } from '../types/database'
 import { lineLabel, parseLine } from './lines'
+import { EXAMPLE_DRIVER } from './template'
 
 export type RawRow = Partial<Record<Field, unknown>>
 
@@ -166,6 +167,8 @@ function toDraft(
   if (!date) return { sheet, rowNo, reason: 'วันที่ว่างหรืออ่านไม่ออก' }
   if (!driverName) return { sheet, rowNo, reason: 'ไม่มีชื่อ พขร.' }
   if (!driverPhone) return { sheet, rowNo, reason: 'เบอร์โทร พขร. ไม่ครบ 9–10 หลัก' }
+  if (driverPhone === EXAMPLE_DRIVER.phone && driverName === EXAMPLE_DRIVER.name)
+    return { sheet, rowNo, reason: 'แถวตัวอย่างจากแม่แบบ — ลบทิ้งก่อนนำเข้า' }
 
   // ฝั่งของงานมาจากบัญชีผู้อัปโหลดเสมอ คอลัมน์ "ประเภท" ในไฟล์ใช้แค่กันอัปโหลดผิดฝั่ง
   const fileLine = parseLine(normText(cell(cells, columns, 'segment')))

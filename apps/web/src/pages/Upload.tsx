@@ -22,7 +22,7 @@ import {
 } from '../lib/sourceProfiles'
 import { downloadJobTemplate } from '../lib/template'
 import LineBadge from '../components/LineBadge'
-import type { WorkerResult } from '../lib/xlsxWorker'
+import type { SheetAoa, WorkerResult } from '../lib/xlsxWorker'
 import { fmtDateShort, fmtMoney, fmtNum } from '../lib/format'
 import { canonCustomer } from '../lib/normalize'
 import { ID_CARD_IMPORT_ENABLED } from '../lib/idCardImport'
@@ -117,12 +117,17 @@ export default function Upload() {
    * ถ้าสร้างเธรดแยกไม่ได้ (เบราว์เซอร์เก่า/ถูกบล็อก) จะถอยไปแกะบนเธรดหลักแบบเดิม
    * ให้ยังนำเข้าได้ ไม่ปล่อยให้ล้มทั้งงานเพราะเรื่องประสิทธิภาพ
    */
-  async function readWorkbook(file: File): Promise<{ name: string; rows: unknown[][] }[]> {
+  async function readWorkbook(file: File): Promise<SheetAoa[]> {
     try {
-      const worker = new Worker(new URL('../lib/xlsxWorker.ts', import.meta.url), {
-        type: 'module',
-      })
+      // อ่านไฟล์ก่อนสร้าง worker — อ่านล้มจะได้ไม่มี worker ค้างโดยไม่มีใครปิด
       const buf = await file.arrayBuffer()
+      let worker: Worker
+      try {
+        worker = new Worker(new URL('../lib/xlsxWorker.ts', import.meta.url), { type: 'module' })
+      } catch {
+        // เบราว์เซอร์/CSP ไม่ยอมให้สร้าง worker — ถอยไปแกะบนเธรดหลักตามที่ตั้งใจไว้
+        throw new WorkerUnavailable()
+      }
       return await new Promise((resolve, reject) => {
         worker.onmessage = (e: MessageEvent<WorkerResult>) => {
           worker.terminate()
@@ -147,6 +152,7 @@ export default function Upload() {
         const ws = wb.Sheets[name]
         return {
           name,
+          firstRow: ws?.['!ref'] ? XLSX.utils.decode_range(ws['!ref']).s.r : 0,
           rows: ws
             ? XLSX.utils.sheet_to_json<unknown[]>(ws, {
                 header: 1,
@@ -173,11 +179,12 @@ export default function Upload() {
 
       // อ่านเป็นตารางดิบ (array of array) ไม่ใช่ object เพราะต้องหาแถวหัวตารางเอง
       // และหัวตารางซ้ำกันในไฟล์จริง ถ้าให้ SheetJS แปลงเป็น object คอลัมน์จะหาย
-      const byName = new Map(sheets.map((s) => [s.name, s.rows]))
+      const byName = new Map(sheets.map((s) => [s.name, s]))
       const found = scanSheets(
         sheets.map((s) => s.name),
-        (name) => byName.get(name) ?? [],
+        (name) => byName.get(name)?.rows ?? [],
         isUsableRow,
+        (name) => byName.get(name)?.firstRow ?? 0,
       )
 
       const usable = found.filter((s) => s.status === 'ok')

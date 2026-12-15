@@ -262,6 +262,8 @@ export function scanSheets(
   sheetNames: string[],
   readAoa: (name: string) => unknown[][],
   isUsable: (cells: unknown[], columns: ColumnMap) => boolean,
+  /** แถวแรกของชีตใน Excel (นับจาก 0) — ไม่งั้นเลขแถวที่แจ้งผิดเมื่อชีตมีแถวว่างด้านบน */
+  firstRow: (name: string) => number = () => 0,
 ): SheetScan[] {
   return sheetNames.map((name) => {
     const aoa = readAoa(name)
@@ -295,7 +297,7 @@ export function scanSheets(
     for (let i = headerRow + 1; i < aoa.length; i++) {
       const cells = aoa[i] ?? []
       if (!hasContent(cells)) continue
-      rows.push({ rowNo: i + 1, cells }) // Excel นับแถวจาก 1
+      rows.push({ rowNo: firstRow(name) + i + 1, cells }) // Excel นับแถวจาก 1
     }
 
     const usableRows = rows.filter((r) => isUsable(r.cells, match.columns)).length
