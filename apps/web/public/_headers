@@ -10,3 +10,9 @@
 # service worker ต้องไม่ค้างในแคช ไม่งั้นแก้แล้วเครื่องผู้ใช้ไม่รู้
 /sw.js
   Cache-Control: no-cache
+
+# APK ให้มือถือรู้ว่าเป็นไฟล์ติดตั้งแอป และดาวน์โหลดเป็นไฟล์ ไม่พยายามเปิดดู
+/download/*
+  Content-Type: application/vnd.android.package-archive
+  Content-Disposition: attachment; filename="2k-driver.apk"
+  Cache-Control: no-cache
