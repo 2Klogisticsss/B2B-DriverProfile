@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import PhoneLink from '../components/PhoneLink'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import type { Customer, DriverFitRow, VehicleType } from '../types/database'
-import { fmtDateShort, fmtNum, fmtPhone } from '../lib/format'
+import { fmtDateShort, fmtNum } from '../lib/format'
 import Combobox, { type ComboOption } from '../components/Combobox'
 import ScoreCell from '../components/ScoreCell'
 import { IconTarget } from '../components/icons'
@@ -556,7 +557,7 @@ export default function FindDriver() {
 
       {results.data && (
         <>
-          <div className="tablewrap fit-table">
+          <div className="tablewrap fit-table cards">
             <table>
               <thead>
                 <tr>
@@ -618,28 +619,42 @@ export default function FindDriver() {
                 )}
                 {results.data.map((r, i) => (
                   <tr key={r.driver_id}>
-                    <td className="num muted">{i + 1}</td>
-                    <td className="nowrap">
+                    <td className="num muted card-corner card-rank">{i + 1}</td>
+                    <td className="nowrap card-title">
                       <Link to={`/drivers/${r.driver_id}`} style={{ fontWeight: 500 }}>
                         {r.full_name}
                       </Link>
                     </td>
-                    <td className="mono nowrap">{fmtPhone(r.phone)}</td>
-                    <td className="num">{fmtNum(r.total_jobs)}</td>
-                    {submitted?.customer && <td className="num">{fmtNum(r.customer_jobs)}</td>}
-                    {submitted?.vehicleType && (
-                      <td className="num">{fmtNum(r.vehicle_type_jobs)}</td>
+                    <td className="mono nowrap card-phone">
+                      <PhoneLink phone={r.phone} />
+                    </td>
+                    <td className="num" data-label="เที่ยวทั้งหมด">
+                      {fmtNum(r.total_jobs)}
+                    </td>
+                    {submitted?.customer && (
+                      <td className="num" data-label="กับลูกค้านี้">
+                        {fmtNum(r.customer_jobs)}
+                      </td>
                     )}
-                    {submitted?.route.trim() && <td className="num">{fmtNum(r.route_jobs)}</td>}
+                    {submitted?.vehicleType && (
+                      <td className="num" data-label="ประเภทรถนี้">
+                        {fmtNum(r.vehicle_type_jobs)}
+                      </td>
+                    )}
+                    {submitted?.route.trim() && (
+                      <td className="num" data-label="เส้นทางนี้">
+                        {fmtNum(r.route_jobs)}
+                      </td>
+                    )}
                     {showVehicleTypes && (
-                      <td className="col-vt">
+                      <td className="col-vt card-wide" data-label="ประเภทรถที่เคยวิ่ง">
                         <VehicleTypeChips types={r.vehicle_types ?? []} names={vehicleTypeNames} />
                       </td>
                     )}
-                    <td className="col-score">
+                    <td className="col-score" data-label="คะแนนประเมิน">
                       <ScoreCell score={r.adjusted_score} count={r.rating_count} />
                     </td>
-                    <td className="nowrap mono" style={{ fontSize: 11.5 }}>
+                    <td className="nowrap mono" style={{ fontSize: 11.5 }} data-label="งานล่าสุด">
                       {fmtDateShort(r.last_job_date)}
                     </td>
                   </tr>

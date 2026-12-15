@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
+import PhoneLink from '../components/PhoneLink'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import type { DriverDirectoryRow, DriverStatusLogRow } from '../types/database'
-import { fmtDateShort, fmtNum, fmtPhone } from '../lib/format'
+import { fmtDateShort, fmtNum } from '../lib/format'
 import StatusDialog from '../components/StatusDialog'
 import SkeletonRows from '../components/SkeletonRows'
 import SearchField from '../components/SearchField'
@@ -125,7 +126,7 @@ export default function Blacklist() {
 
       )}
 
-      <div className="tablewrap blacklist-table">
+      <div className="tablewrap blacklist-table cards">
         <table>
           <thead>
             <tr>
@@ -187,26 +188,32 @@ export default function Blacklist() {
                 const entry = latestByDriver.get(d.id)
                 return (
                   <tr key={d.id}>
-                    <td className="nowrap">
+                    <td className="nowrap card-title">
                       <Link to={`/drivers/${d.id}`} style={{ fontWeight: 500 }}>
                         {d.full_name}
                       </Link>
                     </td>
-                    <td className="mono nowrap" style={{ textAlign: 'center' }}>
-                      {fmtPhone(d.phone)}
+                    <td className="mono nowrap card-phone" style={{ textAlign: 'center' }}>
+                      <PhoneLink phone={d.phone} />
                     </td>
                     {/* เหตุผลยาวได้ไม่จำกัด ถ้าปล่อยให้คอลัมน์ขยายตามความยาวข้อความจะไปแย่งพื้นที่
                         คอลัมน์ชื่อจนชื่อคนขึ้นบรรทัดใหม่ (เจอจริงกับ "ณัฐวัฒน์ สุดประเสริฐ")
                         จำกัดความกว้างไว้ที่ maxWidth แทน แล้วให้ข้อความตัดขึ้นบรรทัดใหม่เอง
                         (ต้องเห็นครบทุกตัวอักษร ไม่ตัดด้วย ... เหมือนที่ลองมาก่อนหน้านี้) */}
-                    <td style={{ maxWidth: 260, fontSize: 13 }}>{d.status_reason ?? '—'}</td>
-                    <td className="nowrap mono" style={{ fontSize: 12, textAlign: 'center' }}>
+                    <td className="card-wide" style={{ maxWidth: 260, fontSize: 13 }} data-label="เหตุผล">
+                      {d.status_reason ?? '—'}
+                    </td>
+                    <td
+                      className="nowrap mono"
+                      style={{ fontSize: 12, textAlign: 'center' }}
+                      data-label="ขึ้นแบล็คลิสต์เมื่อ"
+                    >
                       {entry ? fmtDateShort(entry.changed_at) : '—'}
                     </td>
-                    <td className="nowrap" style={{ fontSize: 13, textAlign: 'center' }}>
+                    <td className="nowrap" style={{ fontSize: 13, textAlign: 'center' }} data-label="ผู้บันทึก">
                       {entry?.changed_by_name ?? '—'}
                     </td>
-                    <td className="nowrap col-action" style={{ textAlign: 'center' }}>
+                    <td className="nowrap col-action card-corner" style={{ textAlign: 'center' }}>
                       {can('admin', 'ops', 'hr') ? (
                         <button className="btn btn-sm" onClick={() => setStatusFor(d)}>
                           เปลี่ยนสถานะ

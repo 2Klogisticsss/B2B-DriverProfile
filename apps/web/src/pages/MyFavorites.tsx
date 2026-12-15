@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
+import PhoneLink from '../components/PhoneLink'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import type { DriverDirectoryRow } from '../types/database'
-import { fmtNum, fmtPhone, fmtSince, STATUS_LABEL } from '../lib/format'
+import { fmtNum, fmtSince, STATUS_LABEL } from '../lib/format'
 import ScoreCell from '../components/ScoreCell'
 import StatusDialog from '../components/StatusDialog'
 import SkeletonRows from '../components/SkeletonRows'
@@ -110,7 +111,7 @@ export default function MyFavorites() {
 
       )}
 
-      <div className="tablewrap drivers-table">
+      <div className="tablewrap drivers-table cards">
         <table>
           <thead>
             <tr>
@@ -226,7 +227,7 @@ function FavoriteRow({
 
   return (
     <tr>
-      <td>
+      <td className="card-title">
         <div className="row" style={{ gap: 6, flexWrap: 'nowrap', justifyContent: 'flex-start' }}>
           <button
             type="button"
@@ -251,15 +252,17 @@ function FavoriteRow({
           </div>
         )}
       </td>
-      <td className="mono nowrap">{fmtPhone(d.phone)}</td>
-      <td className="num">{fmtNum(d.total_jobs)}</td>
-      <td className="col-score">
+      <td className="mono nowrap card-phone">
+        <PhoneLink phone={d.phone} />
+      </td>
+      <td className="num" data-label="เที่ยววิ่งสะสม">{fmtNum(d.total_jobs)}</td>
+      <td className="col-score" data-label="คะแนนประเมิน">
         <ScoreCell score={d.adjusted_score} count={d.rating_count} />
       </td>
-      <td className="nowrap muted" style={{ fontSize: 13 }}>
+      <td className="nowrap muted" style={{ fontSize: 13 }} data-label="งานล่าสุด">
         {fmtSince(d.days_since_last_job)}
       </td>
-      <td className="col-action">
+      <td className="col-action card-corner">
         {canEdit ? (
           <button
             type="button"

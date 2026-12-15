@@ -81,7 +81,6 @@
   --nav-active-bg: linear-gradient(90deg, #d7edfb, #eef7fd);
   --meter-fill: linear-gradient(90deg, #0a6fa8, #1497df);
   --meter-glow: none;
-  --topbar-bg: rgba(255, 255, 255, 0.84);
   --scrim: rgba(10, 25, 38, 0.55); /* ฉากหลังตอนเปิดกล่องโต้ตอบ */
 
   /* ตัวหนังสือบนพื้นสีทึบ — โหมดมืดสีแบรนด์/สีแดงสว่างขึ้นมาก ตัวหนังสือขาวบนพื้นพวกนี้
@@ -179,7 +178,6 @@
     --nav-active-bg: linear-gradient(90deg, rgba(56, 169, 240, 0.24), rgba(56, 169, 240, 0.07));
     --meter-fill: linear-gradient(90deg, #2f9be6, #8fd6fb);
     --meter-glow: 0 0 10px rgba(56, 169, 240, 0.45);
-    --topbar-bg: rgba(9, 15, 23, 0.82);
     --scrim: rgba(2, 6, 12, 0.72);
 
     --on-brand: #06202e;
@@ -246,7 +244,6 @@
   --nav-active-bg: linear-gradient(90deg, rgba(56, 169, 240, 0.24), rgba(56, 169, 240, 0.07));
   --meter-fill: linear-gradient(90deg, #2f9be6, #8fd6fb);
   --meter-glow: 0 0 10px rgba(56, 169, 240, 0.45);
-  --topbar-bg: rgba(9, 15, 23, 0.82);
   --scrim: rgba(2, 6, 12, 0.72);
 
   --on-brand: #06202e;
@@ -469,10 +466,6 @@ h3 {
      เส้นขอบทำให้เมนูที่เปิดอยู่ "ลอย" ขึ้นมาอ่านได้ทันที (โหมดสว่างเป็น none) */
   box-shadow: inset 3px 0 0 var(--brand), var(--nav-active-fx);
 }
-/* แถบบนจอเล็กเรียงแนวนอน — ขีดสีอยู่ด้านล่างแทนด้านซ้าย */
-.topbar .nav a.active {
-  box-shadow: inset 0 -2px 0 var(--brand), var(--nav-active-fx);
-}
 .nav a svg {
   flex-shrink: 0;
   opacity: 0.85;
@@ -599,30 +592,152 @@ h3 {
   color: var(--bad);
 }
 
-/* --- แถบบนสำหรับจอเล็ก --- */
+/* --- แถบบนสำหรับจอเล็ก: แค่แบรนด์กับฝั่ง เมนูย้ายไปแถบล่าง (.tabbar) แล้ว จึงไม่ต้องติดหัวจอ
+   เลื่อนหายไปกับหน้า เหลือพื้นที่อ่านมากขึ้น --- */
 .topbar {
   display: flex;
-  background: var(--topbar-bg);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-  backdrop-filter: blur(14px) saturate(140%);
+  background: var(--sidebar-bg);
   border-bottom: 1px solid var(--line);
-  position: sticky;
-  top: 0;
-  z-index: 30;
   padding: 0 14px;
   align-items: center;
-  gap: 14px;
-  min-height: 54px;
-  overflow-x: auto;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 56px;
+}
+.topbar .brand-mark .logo {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+}
+.topbar-title {
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.topbar-title .accent {
+  color: var(--brand-strong);
 }
 @media (min-width: 1000px) {
   .topbar {
     display: none;
   }
 }
-.topbar .nav {
-  flex-direction: row;
-  gap: 2px;
+
+/* --- มือถือ/แท็บเล็ต: แถบเมนูล่างจอ + แถบข้างกลายเป็นเมนูเลื่อนออก --- */
+.tabbar {
+  display: none;
+}
+@media (max-width: 999.98px) {
+  .tabbar {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    background: var(--sidebar-bg);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -8px 24px rgba(2, 6, 12, 0.08);
+    padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
+  }
+  .tabbar > a,
+  .tabbar > button {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: 56px;
+    padding: 4px 2px;
+    border: 0;
+    border-radius: 12px;
+    background: none;
+    font: inherit;
+    font-size: 11.5px;
+    line-height: 1.2;
+    color: var(--muted);
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tabbar > a:hover {
+    text-decoration: none;
+  }
+  /* ไอคอนมีพื้นวงรีรองไว้ตลอด (ใสตอนไม่ได้เลือก) — เปลี่ยนหน้าแล้วไม่กระตุกขนาด */
+  .tabbar svg {
+    box-sizing: content-box;
+    padding: 3px 16px;
+    border-radius: 999px;
+    transition: background 0.2s ease;
+  }
+  .tabbar .active {
+    color: var(--brand-strong);
+    font-weight: 600;
+  }
+  .tabbar .active svg {
+    background: var(--nav-active-bg);
+  }
+  .tabbar .count {
+    position: absolute;
+    top: 3px;
+    left: calc(50% + 6px);
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--brand-strong);
+    color: var(--on-brand);
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 18px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  /* เผื่อที่ท้ายหน้าให้เนื้อหาบรรทัดสุดท้ายไม่จมใต้แถบล่าง */
+  .page {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+
+  .sidebar.open {
+    display: flex;
+    position: fixed;
+    z-index: 60;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: min(300px, 86vw);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: calc(18px + env(safe-area-inset-bottom));
+    box-shadow: 12px 0 40px rgba(2, 6, 12, 0.35);
+    animation: drawer-in 0.24s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  /* นิ้วแตะง่ายกว่าเมาส์ — เมนูในแถบเลื่อนออกสูงขึ้น */
+  .sidebar.open .nav a {
+    padding: 12px;
+    font-size: 15px;
+  }
+  .drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 59;
+    background: rgba(2, 6, 12, 0.55);
+    animation: fade-in 0.2s ease;
+  }
+}
+@keyframes drawer-in {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
 }
 
 .main-col {
@@ -1184,6 +1299,28 @@ input[type='password'] {
   color: var(--brand-strong);
   border-bottom-color: var(--brand-strong);
   text-decoration: none;
+}
+.phone-link svg {
+  display: none;
+}
+@media (pointer: coarse), (max-width: 640px) {
+  .phone-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 38px;
+    padding: 0 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--brand-strong);
+    font-size: 14.5px;
+    font-weight: 500;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .phone-link svg {
+    display: block;
+  }
 }
 
 /* ปุ่มปักหมุด "พขร. ประจำของฉัน" — ต่อท้ายปุ่ม "เปลี่ยนสถานะ" ในแถวสถานะของหัวโปรไฟล์
@@ -1979,6 +2116,97 @@ th.right {
     min-width: 11rem;
   }
 }
+/* มือถือ: ตารางที่มีคลาส .cards แสดงแถวละการ์ด เห็นครบไม่ต้องเลื่อนข้าง (หัวคอลัมน์ไปอยู่ใน data-label
+   ของแต่ละช่อง) — .card-title ชื่อ (แตะตรงไหนของการ์ดก็เปิดโปรไฟล์), .card-corner มุมขวาบน,
+   .card-phone ปุ่มโทรเต็มแถว, .card-wide ข้อความยาวลงท้ายการ์ด */
+@media (max-width: 640px) {
+  .tablewrap.cards {
+    overflow: visible;
+  }
+  .cards table,
+  .cards tbody {
+    display: block;
+    min-width: 0;
+  }
+  .cards thead {
+    display: none;
+  }
+  .cards tbody tr {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 10px 14px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .cards tbody tr:last-child {
+    border-bottom: 0;
+  }
+  .cards tbody tr:hover {
+    background: none;
+  }
+  /* basis 0 + min-width: auto — ช่องแบ่งแถวเท่า ๆ กัน แต่ไม่เคยแคบกว่าเนื้อหา ไม่พอก็ขึ้นบรรทัดใหม่
+     ไม่ทับกัน (ล้างค่า min-width ที่ตั้งไว้ให้ตารางแบบเลื่อนข้างด้วย) */
+  .cards tbody td {
+    flex: 1 1 0;
+    min-width: auto !important;
+    max-width: none !important;
+    padding: 0 !important;
+    border: 0 !important;
+    text-align: left !important;
+    white-space: normal;
+  }
+  .cards td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 2px;
+    font-size: 11.5px;
+    color: var(--muted);
+    font-family: var(--f-brand);
+  }
+  .cards td.card-title {
+    order: -2;
+    flex: 1 1 55%;
+    font-size: 16px;
+  }
+  .cards td.card-corner {
+    order: -1;
+    flex: 0 0 auto;
+    width: auto;
+  }
+  .cards td.card-phone,
+  .cards td.card-wide,
+  .cards td[colspan] {
+    flex-basis: 100%;
+  }
+  .cards td.card-wide {
+    order: 1;
+  }
+  .cards .score-cell {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  .cards td.card-rank::before {
+    content: '#';
+  }
+  .cards td .row {
+    justify-content: flex-start;
+  }
+  /* แตะที่ว่างตรงไหนของการ์ดก็เปิดโปรไฟล์ — ปุ่ม/ลิงก์อื่นในการ์ดยกขึ้นมาอยู่เหนือชั้นนี้ */
+  .cards td.card-title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .cards tbody button,
+  .cards td:not(.card-title) a {
+    position: relative;
+    z-index: 1;
+  }
+}
+
 td.nowrap,
 .nowrap {
   white-space: nowrap;

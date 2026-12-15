@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
+import PhoneLink from '../components/PhoneLink'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import type { DriverDirectoryRow, DriverStatusLogRow } from '../types/database'
-import { fmtDateShort, fmtNum, fmtPhone, suspensionRemainingLabel, daysUntil as daysUntilDate } from '../lib/format'
+import { fmtDateShort, fmtNum, suspensionRemainingLabel, daysUntil as daysUntilDate } from '../lib/format'
 import StatusDialog from '../components/StatusDialog'
 import SkeletonRows from '../components/SkeletonRows'
 import ClearableSelect from '../components/ClearableSelect'
@@ -175,7 +176,7 @@ export default function Suspended() {
 
       )}
 
-      <div className="tablewrap suspended-table">
+      <div className="tablewrap suspended-table cards">
         <table>
           <thead>
             <tr>
@@ -249,21 +250,27 @@ export default function Suspended() {
                 const soon = !!d.status_until && daysUntil(d.status_until) <= 3
                 return (
                   <tr key={d.id}>
-                    <td className="nowrap">
+                    <td className="nowrap card-title">
                       <Link to={`/drivers/${d.id}`} style={{ fontWeight: 500 }}>
                         {d.full_name}
                       </Link>
                     </td>
-                    <td className="mono nowrap" style={{ textAlign: 'center' }}>
-                      {fmtPhone(d.phone)}
+                    <td className="mono nowrap card-phone" style={{ textAlign: 'center' }}>
+                      <PhoneLink phone={d.phone} />
                     </td>
                     {/* เหตุผลยาวได้ไม่จำกัด ให้ตัดขึ้นบรรทัดใหม่เองแทนการ truncate — เหตุผลเดียวกับ
                         หน้าแบล็คลิสต์ ต้องเห็นครบทุกตัวอักษร ไม่ตัดด้วย ... */}
-                    <td style={{ maxWidth: 260, fontSize: 13 }}>{d.status_reason ?? '—'}</td>
-                    <td className="nowrap mono" style={{ fontSize: 12, textAlign: 'center' }}>
+                    <td className="card-wide" style={{ maxWidth: 260, fontSize: 13 }} data-label="เหตุผล">
+                      {d.status_reason ?? '—'}
+                    </td>
+                    <td
+                      className="nowrap mono"
+                      style={{ fontSize: 12, textAlign: 'center' }}
+                      data-label="เริ่มพักงานเมื่อ"
+                    >
                       {entry ? fmtDateShort(entry.changed_at) : '—'}
                     </td>
-                    <td className="nowrap" style={{ fontSize: 13, textAlign: 'center' }}>
+                    <td className="nowrap" style={{ fontSize: 13, textAlign: 'center' }} data-label="กำหนดพักงาน">
                       {d.status_until ? (
                         <>
                           <div>ครบกำหนด {fmtDateShort(d.status_until)}</div>
@@ -278,10 +285,10 @@ export default function Suspended() {
                         <span className="muted">ไม่กำหนดเวลา</span>
                       )}
                     </td>
-                    <td className="nowrap" style={{ fontSize: 13, textAlign: 'center' }}>
+                    <td className="nowrap" style={{ fontSize: 13, textAlign: 'center' }} data-label="ผู้บันทึก">
                       {entry?.changed_by_name ?? '—'}
                     </td>
-                    <td className="nowrap col-action" style={{ textAlign: 'center' }}>
+                    <td className="nowrap col-action card-corner" style={{ textAlign: 'center' }}>
                       {can('admin', 'ops', 'hr') ? (
                         <button className="btn btn-sm" onClick={() => setStatusFor(d)}>
                           เปลี่ยนสถานะ

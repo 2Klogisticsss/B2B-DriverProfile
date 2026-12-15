@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import PhoneLink from '../components/PhoneLink'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
@@ -259,7 +260,7 @@ export default function PendingRatings() {
         </p>
       )}
 
-      <div className="tablewrap pending-table">
+      <div className="tablewrap pending-table cards">
         <table>
           <thead>
             <tr>
@@ -294,17 +295,19 @@ export default function PendingRatings() {
             )}
             {(data?.rows ?? []).map((r) => (
               <tr key={r.id}>
-                <td>
+                <td className="card-title">
                   <Link to={`/drivers/${r.id}`}>{r.full_name}</Link>
                 </td>
-                <td className="mono nowrap">{fmtPhone(r.phone)}</td>
-                <td className="num" style={{ textAlign: 'center' }}>
+                <td className="mono nowrap card-phone">
+                  <PhoneLink phone={r.phone} />
+                </td>
+                <td className="num" style={{ textAlign: 'center' }} data-label="เที่ยววิ่งสะสม">
                   {fmtNum(r.total_jobs)}
                 </td>
-                <td className="nowrap mono" style={{ fontSize: 12, textAlign: 'center' }}>
+                <td className="nowrap mono" style={{ fontSize: 12, textAlign: 'center' }} data-label="งานล่าสุด">
                   {fmtDateShort(r.last_job_date)}
                 </td>
-                <td className="nowrap col-action" style={{ textAlign: 'center' }}>
+                <td className="nowrap col-action card-corner" style={{ textAlign: 'center' }}>
                   {can('admin', 'ops', 'hr') ? (
                     <button
                       className="btn btn-sm"

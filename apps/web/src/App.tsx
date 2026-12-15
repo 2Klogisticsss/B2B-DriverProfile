@@ -1,6 +1,6 @@
-import { useEffect, useReducer, useRef } from 'react'
+import { useEffect, useReducer, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { NavLink, Navigate, Route, Routes } from 'react-router-dom'
+import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { AuthProvider, useAuth } from './lib/auth'
 import { IS_DEMO, supabase } from './lib/supabase'
@@ -11,6 +11,7 @@ import {
   IconBan,
   IconClock,
   IconLogout,
+  IconMenu,
   IconPause,
   IconPin,
   IconStar,
@@ -229,6 +230,37 @@ function NavLinks() {
 }
 
 /**
+ * แถบเมนูล่างจอ (มือถือ/แท็บเล็ต) — 4 หน้าที่ใช้บ่อยอยู่ใต้นิ้วโป้ง ที่เหลือ (รวมสลับธีม บัญชี
+ * ออกจากระบบ) อยู่ในแถบข้างที่ปุ่ม "เมนู" เลื่อนออกมา
+ */
+function TabBar({ menuOpen, onMenu }: { menuOpen: boolean; onMenu: () => void }) {
+  const pending = usePendingCount()
+  // หน้าที่ไม่มีในแถบล่าง (พักงาน แบล็คลิสต์ ฯลฯ) — ให้ปุ่มเมนูขึ้นสีแทน จะได้รู้ว่าอยู่หน้าไหน
+  const { pathname } = useLocation()
+  const inMenu = !['/drivers', '/find', '/favorites', '/pending'].some((p) => pathname.startsWith(p))
+  return (
+    <nav className="tabbar" aria-label="เมนูลัด">
+      <Tab to="/drivers" icon={<IconUsers size={22} />}>
+        รายชื่อ
+      </Tab>
+      <Tab to="/find" icon={<IconTarget size={22} />}>
+        หา พขร.
+      </Tab>
+      <Tab to="/favorites" icon={<IconPin size={22} />}>
+        ประจำ
+      </Tab>
+      <Tab to="/pending" icon={<IconStar size={22} />} count={pending}>
+        รอประเมิน
+      </Tab>
+      <button type="button" className={menuOpen || inMenu ? 'active' : ''} onClick={onMenu} aria-expanded={menuOpen}>
+        <IconMenu size={22} />
+        <span>เมนู</span>
+      </button>
+    </nav>
+  )
+}
+
+/**
  * หน้าจอตอนเปิดแอป — ช่วงที่ยังไม่รู้ว่ามี session อยู่หรือไม่ จึงยังตัดสินใจไม่ได้
  * ว่าจะวาดโครงหน้าหลักหรือหน้าเข้าสู่ระบบ
  *
@@ -250,6 +282,20 @@ function Shell() {
   // key ที่ไม่มีตัวผู้ใช้ เช่น ['customers'] ไม่ล้างจะเห็นข้อมูลของบัญชีก่อนหน้า (อาจเป็นอีกฝั่ง)
   // จนกว่าแคชจะหมดอายุ ฐานข้อมูลไม่ได้ส่งข้อมูลข้ามฝั่งให้ แต่ของที่ค้างในเครื่องก็ต้องไม่โชว์
   const qc = useQueryClient()
+  // มือถือ: แถบข้างกลายเป็นเมนูเลื่อนออกจากซ้าย — ปิดเองเมื่อเปลี่ยนหน้า กด Esc หรือแตะพื้นหลัง
+  const [menuOpen, setMenuOpen] = useState(false)
+  const { pathname } = useLocation()
+  useEffect(() => setMenuOpen(false), [pathname])
+  useEffect(() => {
+    if (!menuOpen) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMenuOpen(false)
+    document.addEventListener('keydown', onKey)
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = ''
+    }
+  }, [menuOpen])
   const [, rerender] = useReducer((n: number) => n + 1, 0)
   const uid = session?.user?.id
   const lastUid = useRef(uid)
@@ -356,7 +402,8 @@ function Shell() {
       )}
 
       <div className="shell">
-        <aside className="sidebar">
+        {menuOpen && <div className="drawer-backdrop" onClick={() => setMenuOpen(false)} />}
+        <aside className={menuOpen ? 'sidebar open' : 'sidebar'}>
           <div className="brand-mark">
             <img className="logo" src="/logo-sidebar.png" alt="" aria-hidden="true" />
             <span className="txt">
@@ -402,9 +449,11 @@ function Shell() {
           <header className="topbar">
             <div className="brand-mark" style={{ padding: 0 }}>
               <img className="logo" src="/logo-sidebar.png" alt="" aria-hidden="true" />
-              {businessLine && <LineBadge line={businessLine} />}
+              <b className="topbar-title">
+                <span className="accent">2K</span> Driver Profile
+              </b>
             </div>
-            <NavLinks />
+            {businessLine && <LineBadge line={businessLine} />}
           </header>
 
           <Routes>
@@ -443,6 +492,7 @@ function Shell() {
           </Routes>
         </div>
       </div>
+      <TabBar menuOpen={menuOpen} onMenu={() => setMenuOpen((o) => !o)} />
     </div>
   )
 }

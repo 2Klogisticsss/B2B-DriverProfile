@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import PhoneLink from '../components/PhoneLink'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
@@ -449,7 +450,7 @@ export default function Drivers() {
 
       {error && <div className="note-box err">โหลดข้อมูลไม่สำเร็จ: {(error as Error).message}</div>}
 
-      <div className="tablewrap drivers-table">
+      <div className="tablewrap drivers-table cards">
         <table>
           <thead>
             <tr>
@@ -507,20 +508,22 @@ export default function Drivers() {
             {!isLoading &&
               rows.map((d) => (
                 <tr key={d.id}>
-                  <td>
+                  <td className="card-title">
                     <Link to={`/drivers/${d.id}`} style={{ fontWeight: 500 }}>
                       {d.full_name}
                     </Link>
                   </td>
-                  <td className="mono nowrap">{fmtPhone(d.phone)}</td>
-                  <td className="num">{fmtNum(d.total_jobs)}</td>
-                  <td className="col-score">
+                  <td className="mono nowrap card-phone">
+                    <PhoneLink phone={d.phone} />
+                  </td>
+                  <td className="num" data-label="เที่ยววิ่งสะสม">{fmtNum(d.total_jobs)}</td>
+                  <td className="col-score" data-label="คะแนนประเมิน">
                     <ScoreCell score={d.adjusted_score} count={d.rating_count} />
                   </td>
-                  <td className="nowrap muted" style={{ fontSize: 13 }}>
+                  <td className="nowrap muted" style={{ fontSize: 13 }} data-label="งานล่าสุด">
                     {fmtSince(d.days_since_last_job)}
                   </td>
-                  <td className="col-action">
+                  <td className="col-action card-corner">
                     {can('admin', 'hr', 'ops') ? (
                       <button
                         type="button"

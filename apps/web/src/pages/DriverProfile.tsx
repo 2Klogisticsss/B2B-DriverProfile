@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import PhoneLink from '../components/PhoneLink'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
@@ -21,7 +22,6 @@ import {
   fmtDateShort,
   fmtDateTime,
   fmtNum,
-  fmtPhone,
   fmtScore,
   fmtSince,
   OUTCOME_LABEL,
@@ -301,13 +301,7 @@ export default function DriverProfile() {
           <div>
             <h1 style={{ fontSize: 22 }}>{d.full_name}</h1>
             <div className="mono muted" style={{ fontSize: 12.5 }}>
-              {d.phone ? (
-                <a href={`tel:${d.phone}`} className="phone-link" title="กดเพื่อโทรออก">
-                  {fmtPhone(d.phone)}
-                </a>
-              ) : (
-                fmtPhone(d.phone)
-              )}
+              <PhoneLink phone={d.phone} />
             </div>
             <ExtraPhones driverId={d.id} primaryPhone={d.phone} phones={phones.data ?? []} />
             <div className="row status-row" style={{ gap: 6, marginTop: 8 }}>
@@ -494,7 +488,7 @@ export default function DriverProfile() {
                 แสดง {history.data?.length ?? 0} จาก {fmtNum(d.total_jobs)} เที่ยว
               </span>
             </div>
-            <div className="tablewrap" style={{ border: 0, borderRadius: 0 }}>
+            <div className="tablewrap cards" style={{ border: 0, borderRadius: 0 }}>
               <table>
                 <thead>
                   <tr>
@@ -526,7 +520,7 @@ export default function DriverProfile() {
                       <td className="nowrap">
                         <span className="badge">{h.customer_code ?? '—'}</span>
                       </td>
-                      <td style={{ minWidth: 200, fontSize: 13 }}>
+                      <td className="card-wide" style={{ minWidth: 200, fontSize: 13 }}>
                         {h.route_raw ?? '—'}
                         {h.outcome !== 'completed' && (
                           <span className="badge bad" style={{ marginLeft: 6 }}>
