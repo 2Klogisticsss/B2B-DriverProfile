@@ -488,7 +488,7 @@ export default function DriverProfile() {
                 แสดง {history.data?.length ?? 0} จาก {fmtNum(d.total_jobs)} เที่ยว
               </span>
             </div>
-            <div className="tablewrap cards" style={{ border: 0, borderRadius: 0 }}>
+            <div className="tablewrap cards cards-list" style={{ border: 0, borderRadius: 0 }}>
               <table>
                 <thead>
                   <tr>

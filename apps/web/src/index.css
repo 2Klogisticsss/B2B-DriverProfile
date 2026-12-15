@@ -749,6 +749,10 @@ html {
 @media (max-width: 640px) {
   .cards tbody tr:active {
     background: var(--brand-soft);
+    transform: scale(0.99);
+  }
+  .cards tbody tr {
+    transition: transform 0.12s ease;
   }
 }
 @keyframes drawer-in {
@@ -2139,11 +2143,25 @@ th.right {
   }
 }
 /* มือถือ: ตารางที่มีคลาส .cards แสดงแถวละการ์ด เห็นครบไม่ต้องเลื่อนข้าง (หัวคอลัมน์ไปอยู่ใน data-label
-   ของแต่ละช่อง) — .card-title ชื่อ (แตะตรงไหนของการ์ดก็เปิดโปรไฟล์), .card-corner มุมขวาบน,
-   .card-phone ปุ่มโทรเต็มแถว, .card-wide ข้อความยาวลงท้ายการ์ด */
+   ของแต่ละช่อง) — โครงการ์ด:
+     แถว 1  .card-title ชื่อ (แตะตรงไหนของการ์ดก็เปิดโปรไฟล์) ........ .card-corner (สถานะ/ปุ่ม/อันดับ)
+     แถว 2  .card-phone ปุ่มโทร
+     แถว 3  ช่องที่มี data-label เป็นกล่องตัวเลขเล็ก ๆ เรียงกัน (หัวข้อเล็กด้านบน ค่าตัวหนาด้านล่าง)
+     ท้าย   .card-wide ข้อความยาว (เหตุผล/ประเภทรถ)
+   .cards-list = แบบแถวคั่นเส้นในการ์ดเดียว (ใช้ในการ์ดอื่นอยู่แล้ว เช่นประวัติงานในโปรไฟล์) */
 @media (max-width: 640px) {
+  .page {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
   .tablewrap.cards {
     overflow: visible;
+  }
+  .tablewrap.cards:not(.cards-list) {
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
   }
   .cards table,
   .cards tbody {
@@ -2157,15 +2175,29 @@ th.right {
     position: relative;
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-start;
-    gap: 10px 14px;
-    padding: 14px 16px;
-    border-bottom: 1px solid var(--line);
+    gap: 8px;
+    padding: 13px 14px 14px;
+    margin-bottom: 10px;
+    background: var(--card-bg);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--shadow-sm);
   }
-  .cards tbody tr:last-child {
+  .cards-list tbody tr {
+    margin: 0;
+    background: none;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .cards-list tbody tr:last-child {
     border-bottom: 0;
   }
   .cards tbody tr:hover {
+    background: var(--card-bg);
+  }
+  .cards-list tbody tr:hover {
     background: none;
   }
   /* basis 0 + min-width: auto — ช่องแบ่งแถวเท่า ๆ กัน แต่ไม่เคยแคบกว่าเนื้อหา ไม่พอก็ขึ้นบรรทัดใหม่
@@ -2179,43 +2211,115 @@ th.right {
     text-align: left !important;
     white-space: normal;
   }
-  .cards td[data-label]::before {
-    content: attr(data-label);
-    display: block;
-    margin-bottom: 2px;
-    font-size: 11.5px;
-    color: var(--muted);
-    font-family: var(--f-brand);
+  /* วันที่ในตารางใช้ตัวพิมพ์ดีด (mono) ให้ตรงหลัก — ในการ์ดไม่ต้องเรียงหลัก ใช้ฟอนต์เดียวกับข้อความ */
+  .cards td.mono,
+  .cards td .mono {
+    font-family: inherit;
+    font-size: inherit;
   }
+
   .cards td.card-title {
     order: -2;
     flex: 1 1 55%;
+    align-self: center;
     font-size: 16px;
+    line-height: 1.35;
+  }
+  .cards td.card-title a {
+    font-weight: 600 !important;
+    text-decoration: none;
   }
   .cards td.card-corner {
     order: -1;
     flex: 0 0 auto;
     width: auto;
+    align-self: center;
+  }
+  .cards td.card-corner .badge {
+    font-size: 12px;
+    padding: 3px 10px;
+  }
+  .cards td.card-rank {
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .cards td.card-rank::before {
+    content: '#';
   }
   .cards td.card-phone,
   .cards td.card-wide,
   .cards td[colspan] {
     flex-basis: 100%;
   }
+  .cards td.card-phone {
+    margin-bottom: 2px;
+  }
+
+  /* กล่องตัวเลข */
+  .cards td[data-label]:not(.card-wide) {
+    background: var(--surface-2);
+    border-radius: 10px;
+    padding: 7px 10px !important;
+    font-size: 14px !important;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--ink);
+  }
+  .cards td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 1px;
+    font-family: var(--f-brand);
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--muted);
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
   .cards td.card-wide {
     order: 1;
+    font-size: 13.5px !important;
+    padding-top: 2px !important;
   }
+  /* คะแนน: "5.00 · 1 ครั้ง" บรรทัดเดียว แทนชิป "ประเมินแล้ว 1 ครั้ง" ที่ตกไปอีกบรรทัด */
   .cards .score-cell {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 4px;
+    gap: 5px;
+    align-items: baseline;
   }
-  .cards td.card-rank::before {
-    content: '#';
+  .cards .score-cell .score-value {
+    min-width: 0;
+  }
+  .cards .score-cell .score-count {
+    padding: 0;
+    background: none;
+    font-size: 11px;
+    font-weight: 400;
+  }
+  .cards .score-count-label {
+    display: none;
+  }
+  .cards .score-count::before {
+    content: '·';
+    margin-right: 3px;
+  }
+  .cards .score-none {
+    font-weight: 400;
+    color: var(--muted);
   }
   .cards td .row {
     justify-content: flex-start;
   }
+
+  /* ปุ่มโทรในการ์ด: เล็กลงจากปุ่มเต็มขนาด แต่ยังสูงพอให้นิ้วแตะ */
+  .cards .phone-link {
+    min-height: 34px;
+    padding: 0 13px;
+    font-family: var(--f-brand);
+    font-size: 14.5px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.01em;
+  }
+
   /* แตะที่ว่างตรงไหนของการ์ดก็เปิดโปรไฟล์ — ปุ่ม/ลิงก์อื่นในการ์ดยกขึ้นมาอยู่เหนือชั้นนี้ */
   .cards td.card-title a::after {
     content: '';
@@ -2226,6 +2330,12 @@ th.right {
   .cards td:not(.card-title) a {
     position: relative;
     z-index: 1;
+  }
+}
+/* จอสัมผัสไม่มีการชี้ — :hover ค้างหลังแตะ (ชื่อที่เพิ่งแตะยังขีดเส้นใต้อยู่) */
+@media (hover: none) {
+  a:hover {
+    text-decoration: none;
   }
 }
 

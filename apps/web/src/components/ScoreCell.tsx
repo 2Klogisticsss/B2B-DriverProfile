@@ -28,7 +28,9 @@ export default function ScoreCell({
     <span className="score-cell">
       <span className={`score-value num${low ? ' low' : ''}`}>{fmtScore(score)}</span>
       <span className="score-count">
-        ประเมินแล้ว <span className="num">{n}</span> ครั้ง
+        {/* คำนำหน้าแยก span ไว้ — การ์ดบนมือถือซ่อนคำนี้ เหลือ "· 1 ครั้ง" ต่อท้ายคะแนน */}
+        <span className="score-count-label">ประเมินแล้ว </span>
+        <span className="num">{n}</span> ครั้ง
       </span>
     </span>
   )
