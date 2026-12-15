@@ -1340,8 +1340,11 @@ input[type='password'] {
     border-radius: 999px;
     background: var(--surface-2);
     color: var(--brand-strong);
+    font-family: var(--f-brand);
     font-size: 14.5px;
     font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.01em;
     -webkit-tap-highlight-color: transparent;
   }
   .phone-link svg {
@@ -2194,6 +2197,29 @@ th.right {
   .cards-list tbody tr:last-child {
     border-bottom: 0;
   }
+  .cards-list tbody tr {
+    gap: 6px 8px;
+    padding: 11px 16px;
+  }
+  .tablewrap.cards-list tbody td {
+    flex: 0 0 auto;
+    align-self: center;
+  }
+  /* เส้นทาง + วันที่เต็มบรรทัดแรกพอดี ลูกค้า/รถจึงลงบรรทัดสองทุกแถวเสมอ ไม่กระโดดขึ้นลงตามความยาวเส้นทาง */
+  .tablewrap.cards-list td.card-title {
+    flex: 1 1 calc(100% - 110px);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .tablewrap.cards-list td.card-corner {
+    font-size: 12px !important;
+    color: var(--muted);
+  }
+  .tablewrap.cards-list td div {
+    display: inline;
+    margin-left: 6px;
+  }
   .cards tbody tr:hover {
     background: var(--card-bg);
   }
@@ -2247,6 +2273,7 @@ th.right {
     content: '#';
   }
   .cards td.card-phone,
+  .cards td.card-full,
   .cards td.card-wide,
   .cards td[colspan] {
     flex-basis: 100%;
@@ -2314,10 +2341,6 @@ th.right {
   .cards .phone-link {
     min-height: 34px;
     padding: 0 13px;
-    font-family: var(--f-brand);
-    font-size: 14.5px;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0.01em;
   }
 
   /* แตะที่ว่างตรงไหนของการ์ดก็เปิดโปรไฟล์ — ปุ่ม/ลิงก์อื่นในการ์ดยกขึ้นมาอยู่เหนือชั้นนี้ */
@@ -2695,6 +2718,17 @@ th[aria-sort] .arrow {
   padding: 14px 20px;
   border-right: 1px solid var(--line);
 }
+@media (max-width: 679.98px) {
+  .stats.stats-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .stats-3 .stat {
+    padding: 12px 12px;
+  }
+  .stats-3 .stat .v {
+    font-size: 18px;
+  }
+}
 .stat:last-child {
   border-right: 0;
 }
@@ -2960,6 +2994,9 @@ th[aria-sort] .arrow {
   }
   .doc-slots .doc-slot-wrap {
     width: 100%;
+  }
+  .doc-slots .doc-slot {
+    height: 72px;
   }
   .doc-slots {
     flex-basis: 100%;

@@ -307,7 +307,7 @@ export default function ActivityLog() {
 
       {error && <div className="note-box err">โหลดข้อมูลไม่สำเร็จ: {(error as Error).message}</div>}
 
-      <div className="tablewrap">
+      <div className="tablewrap cards">
         <table>
           <thead>
             <tr>
@@ -349,10 +349,10 @@ export default function ActivityLog() {
             {!isLoading &&
               rows.map((r) => (
                 <tr key={r.id}>
-                  <td className="nowrap" style={{ fontSize: 13 }}>
+                  <td className="nowrap card-corner" style={{ fontSize: 13 }}>
                     {fmtDateTime(r.at)}
                   </td>
-                  <td>
+                  <td className="card-full">
                     {r.actor_name ? (
                       <>
                         <div style={{ fontWeight: 500 }}>{r.actor_name}</div>
@@ -373,19 +373,19 @@ export default function ActivityLog() {
                       </span>
                     )}
                   </td>
-                  <td>
+                  <td className="card-title">
                     <span className={`badge ${ACTION_TONE[r.action] ?? ''}`}>
                       {r.action_label}
                     </span>
                   </td>
-                  <td>
+                  <td className="card-wide" data-label="รายการที่เกี่ยวข้อง">
                     {r.target_type === 'driver' && r.target_id ? (
                       <Link to={`/drivers/${r.target_id}`}>{r.target_label}</Link>
                     ) : (
                       r.target_label ?? '—'
                     )}
                   </td>
-                  <td style={{ minWidth: 220 }}>
+                  <td className="card-wide" style={{ minWidth: 220 }} data-label="รายละเอียด">
                     <Detail row={r} />
                   </td>
                 </tr>

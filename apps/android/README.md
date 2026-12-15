@@ -31,4 +31,8 @@ OUT=app/build/outputs/apk/release
   --ks-pass file:$KEY/keystore-password.txt --out $OUT/2k-driver.apk $OUT/aligned.apk
 ```
 
+หน้าเปิดของแอป (`res/drawable-*/splash.png`) ตั้งใจให้เป็นรูปโปร่งใส 1x1 — เหลือแค่พื้นสี `#060B12`
+ต่อเข้ากับหน้าโหลดของเว็บพอดี (เดิมเป็นโลโก้วงกลมใหญ่เต็มจอ ซ้อนกับหน้าโหลดของเว็บเป็นสองหน้า)
+ถ้าสร้างโปรเจกต์ใหม่ด้วย bubblewrap ต้องทำซ้ำ
+
 โปรเจกต์นี้สร้างด้วย `@bubblewrap/core` จาก manifest ของเว็บ (package `th.co.twoklogistics.driverprofile`)

@@ -514,13 +514,13 @@ export default function DriverProfile() {
                   )}
                   {(history.data ?? []).map((h) => (
                     <tr key={h.assignment_id}>
-                      <td className="nowrap mono" style={{ fontSize: 12 }}>
+                      <td className="nowrap mono card-corner" style={{ fontSize: 12 }}>
                         {fmtDateShort(h.job_date)}
                       </td>
                       <td className="nowrap">
                         <span className="badge">{h.customer_code ?? '—'}</span>
                       </td>
-                      <td className="card-wide" style={{ minWidth: 200, fontSize: 13 }}>
+                      <td className="card-title" style={{ minWidth: 200, fontSize: 13 }}>
                         {h.route_raw ?? '—'}
                         {h.outcome !== 'completed' && (
                           <span className="badge bad" style={{ marginLeft: 6 }}>
