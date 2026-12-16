@@ -5,6 +5,7 @@ import { useAuth } from '../lib/auth'
 import { IS_DEMO, supabase } from '../lib/supabase'
 import { fmtNum } from '../lib/format'
 import LineBadge from '../components/LineBadge'
+import { useWakeLock } from '../hooks/useWakeLock'
 import { IconArrowLeft, IconDownload, IconFile } from '../components/icons'
 import {
   baseName,
@@ -72,6 +73,7 @@ export default function IdCardImport() {
   const [progress, setProgress] = useState({ done: 0, total: 0 })
   const stopRef = useRef(false)
   const inputRef = useRef<HTMLInputElement>(null)
+  useWakeLock(stage === 'importing')
 
   // React ยังไม่มี prop ชนิดนี้ — ต้องตั้งเองเพื่อให้เลือกได้ทั้งโฟลเดอร์
   useEffect(() => {
@@ -362,7 +364,7 @@ export default function IdCardImport() {
               <span className="dropzone-icon">
                 <IconFile size={22} />
               </span>
-              <b>คลิกเพื่อเลือกโฟลเดอร์ "พร้อมใช้งาน"</b>
+              <b>กดเพื่อเลือกโฟลเดอร์ "พร้อมใช้งาน"</b>
               <span className="muted" style={{ fontSize: 13 }}>
                 เบราว์เซอร์จะถามยืนยันการอัปโหลดทั้งโฟลเดอร์ — ไฟล์ยังไม่ถูกส่งไปไหนจนกว่าจะกดนำเข้า
               </span>
@@ -432,7 +434,7 @@ export default function IdCardImport() {
                 </span>
               )}
             </div>
-            <div className="tablewrap" style={{ border: 0, borderRadius: 0 }}>
+            <div className="tablewrap cards cards-list" style={{ border: 0, borderRadius: 0 }}>
               <table>
                 <thead>
                   <tr>
@@ -449,7 +451,7 @@ export default function IdCardImport() {
                   {list.slice(0, shown).map((it) => (
                     <tr key={it.key}>
                       {tab === 'suggest' && (
-                        <td>
+                        <td className="card-check">
                           <input
                             type="checkbox"
                             aria-label={`ยืนยันว่า ${it.row.name} คือ ${it.driver?.full_name}`}
@@ -463,9 +465,9 @@ export default function IdCardImport() {
                           />
                         </td>
                       )}
-                      <td className="mono muted">{it.row.sheetRow}</td>
-                      <td>{it.row.name}</td>
-                      <td>
+                      <td className="mono muted card-corner card-rank">{it.row.sheetRow}</td>
+                      <td className="card-title">{it.row.name}</td>
+                      <td className="card-second" data-label="พขร. ในระบบ">
                         {it.driver ? (
                           <Link to={`/drivers/${it.driver.id}`} target="_blank" rel="noreferrer">
                             {it.driver.full_name}
@@ -474,8 +476,10 @@ export default function IdCardImport() {
                           <span className="muted">—</span>
                         )}
                       </td>
-                      <td className="muted">{it.via ? VIA_LABEL[it.via] : '—'}</td>
-                      <td>
+                      <td className="muted" data-label="จับคู่ด้วย">
+                        {it.via ? VIA_LABEL[it.via] : '—'}
+                      </td>
+                      <td data-label="จะทำ">
                         {[
                           it.file && (it.slot === 'id_card' ? 'รูปบัตร' : 'รูปใบขับขี่'),
                           it.writeNationalId && 'เลขบัตร',
@@ -483,7 +487,7 @@ export default function IdCardImport() {
                           .filter(Boolean)
                           .join(' + ') || <span className="muted">—</span>}
                       </td>
-                      <td className="muted" style={{ fontSize: 12.5 }}>
+                      <td className="muted card-wide" style={{ fontSize: 12.5 }}>
                         {it.reason}
                       </td>
                     </tr>
@@ -507,7 +511,7 @@ export default function IdCardImport() {
             )}
           </div>
 
-          <div className="card card-pad" style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
+          <div className="card card-pad action-bar" style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
             <div style={{ flex: 1, minWidth: 220, fontSize: 14 }}>
               จะนำเข้า <b>{fmtNum(toImport.length)}</b> คน — อัปรูป {fmtNum(imageCount)} รูป · บันทึกเลขบัตร{' '}
               {fmtNum(idCount)} คน
@@ -537,7 +541,7 @@ export default function IdCardImport() {
           <p className="muted" style={{ margin: 0, fontSize: 13.5 }}>
             {fmtNum(progress.done)} / {fmtNum(progress.total)} คน
           </p>
-          <p className="hint">อย่าปิดหน้านี้จนกว่าจะเสร็จ — หยุดกลางทางแล้วกลับมานำเข้าใหม่ได้ รายการที่เสร็จแล้วจะถูกข้ามเอง</p>
+          <p className="hint">อย่าปิดหน้านี้หรือสลับไปแอปอื่นจนกว่าจะเสร็จ — หยุดกลางทางแล้วกลับมานำเข้าใหม่ได้ รายการที่เสร็จแล้วจะถูกข้ามเอง</p>
           <button className="btn btn-sm" onClick={() => (stopRef.current = true)}>
             หยุด
           </button>

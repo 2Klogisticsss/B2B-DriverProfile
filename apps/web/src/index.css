@@ -2272,14 +2272,49 @@ th.right {
   .cards td.card-rank::before {
     content: '#';
   }
+  /* !important: ชนะ flex: 0 0 auto ของ .cards-list ด้วย (ไม่งั้นข้อความยาวไม่ตัดบรรทัด ล้นขอบจอ) */
   .cards td.card-phone,
   .cards td.card-full,
   .cards td.card-wide,
+  .cards td.card-second,
   .cards td[colspan] {
-    flex-basis: 100%;
+    flex-basis: 100% !important;
   }
   .cards td.card-phone {
     margin-bottom: 2px;
+  }
+  /* ช่องติ๊ก (อัปโหลด/นำเข้าบัตร): หน้าสุดของการ์ด ใหญ่พอให้นิ้วแตะ */
+  .cards td.card-check {
+    order: -3;
+    flex: 0 0 auto;
+    align-self: center;
+  }
+  .cards td.card-check input {
+    width: 22px;
+    height: 22px;
+    margin: 0;
+  }
+  /* ชื่อเต็มบรรทัดแรกต่อจากช่องติ๊ก — ที่เหลือ (ป้าย/กล่องตัวเลข) ลงบรรทัดสองทุกการ์ดเท่ากัน */
+  .tablewrap.cards-list td.card-fill {
+    flex: 1 1 calc(100% - 40px);
+  }
+  /* บรรทัดสองเต็มความกว้าง ต่อจากชื่อ (เส้นทาง / พขร. ที่จับคู่ได้) */
+  .cards td.card-second {
+    order: -1;
+  }
+  /* ชิดขวาสุดของบรรทัด (ยอดเงิน) */
+  .cards td.card-push {
+    margin-left: auto;
+    font-weight: 600;
+  }
+  /* แถบปุ่มท้ายขั้นตอน (นำเข้า): ปุ่มรองแบ่งบรรทัดกัน ปุ่มหลักเต็มความกว้างอยู่ล่างสุด ใกล้นิ้วโป้ง */
+  .action-bar .btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+  .action-bar .btn-primary {
+    flex-basis: 100%;
+    min-height: 46px;
   }
 
   /* กล่องตัวเลข */

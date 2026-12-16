@@ -27,6 +27,7 @@ import { fmtDateShort, fmtMoney, fmtNum } from '../lib/format'
 import { canonCustomer } from '../lib/normalize'
 import { ID_CARD_IMPORT_ENABLED } from '../lib/idCardImport'
 import { IconDownload, IconFile, IconUpload } from '../components/icons'
+import { useWakeLock } from '../hooks/useWakeLock'
 
 type Stage = 'idle' | 'reading' | 'preview' | 'importing' | 'done'
 
@@ -81,6 +82,7 @@ export default function Upload() {
 
   // ต้องรู้ฝั่งของบัญชีก่อนเสมอ — งานทุกแถวถูกตีตราด้วยฝั่งนี้ (ห้ามเดา)
   const allowed = can('admin', 'hr', 'ops') && businessLine !== null
+  useWakeLock(stage === 'importing')
 
   function onPick(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
@@ -398,7 +400,7 @@ export default function Upload() {
                 <span className="dropzone-icon">
                   <IconUpload size={22} />
                 </span>
-                <b>ลากไฟล์มาวางตรงนี้ หรือคลิกเพื่อเลือกไฟล์</b>
+                <b>กดเพื่อเลือกไฟล์ หรือลากไฟล์มาวางตรงนี้</b>
                 <span className="muted" style={{ fontSize: 13 }}>
                   รองรับ .xlsx, .xls, .csv
                 </span>
@@ -418,7 +420,7 @@ export default function Upload() {
                 {filename}
               </span>
             </div>
-            <div className="tablewrap" style={{ border: 0, borderRadius: 0 }}>
+            <div className="tablewrap cards cards-list" style={{ border: 0, borderRadius: 0 }}>
               <table>
                 <thead>
                   <tr>
@@ -433,8 +435,9 @@ export default function Upload() {
                 <tbody>
                   {scans.map((s) => (
                     <tr key={s.name} style={s.status === 'ok' ? undefined : { opacity: 0.62 }}>
-                      <td>
+                      <td className="card-check">
                         <input
+                          id={`sheet-${s.name}`}
                           type="checkbox"
                           aria-label={`นำเข้าชีต ${s.name}`}
                           checked={picked.has(s.name)}
@@ -442,8 +445,11 @@ export default function Upload() {
                           onChange={() => toggle(s.name)}
                         />
                       </td>
-                      <td>
-                        <div style={{ fontWeight: 500 }}>{s.name}</div>
+                      <td className="card-title card-fill">
+                        {/* label: แตะชื่อชีตก็ติ๊กได้ (ช่องติ๊กเล็กสำหรับนิ้ว) */}
+                        <label htmlFor={`sheet-${s.name}`} style={{ fontWeight: 500 }}>
+                          {s.name}
+                        </label>
                         {s.reason && (
                           <div className="muted" style={{ fontSize: 11.5 }}>
                             {s.reason}
@@ -464,9 +470,13 @@ export default function Upload() {
                           </div>
                         )}
                       </td>
-                      <td className="right num">{fmtNum(s.totalRows)}</td>
-                      <td className="right num">{fmtNum(s.usableRows)}</td>
-                      <td style={{ fontSize: 11.5, lineHeight: 1.7, minWidth: 240 }}>
+                      <td className="right num" data-label="แถวทั้งหมด">
+                        {fmtNum(s.totalRows)}
+                      </td>
+                      <td className="right num" data-label="แถวที่ใช้ได้">
+                        {fmtNum(s.usableRows)}
+                      </td>
+                      <td className="card-wide" data-label="คอลัมน์ที่จับคู่ได้" style={{ fontSize: 11.5, lineHeight: 1.7, minWidth: 240 }}>
                         {s.status === 'unreadable'
                           ? '—'
                           : SHOWN_FIELDS.filter((f) => s.columns[f] !== undefined)
@@ -627,7 +637,7 @@ export default function Upload() {
                   )}
                 </div>
 
-                <div className="card-pad row" style={{ justifyContent: 'flex-end' }}>
+                <div className="card-pad row action-bar" style={{ justifyContent: 'flex-end' }}>
                   <button className="btn" onClick={() => setStage('idle')}>
                     เลือกไฟล์อื่น
                   </button>
@@ -645,7 +655,7 @@ export default function Upload() {
                 <div className="card-head">
                   <h3>ตัวอย่าง 10 แถวแรกหลังทำความสะอาด</h3>
                 </div>
-                <div className="tablewrap" style={{ border: 0, borderRadius: 0 }}>
+                <div className="tablewrap cards cards-list" style={{ border: 0, borderRadius: 0 }}>
                   <table>
                     <thead>
                       <tr>
@@ -662,7 +672,7 @@ export default function Upload() {
                     <tbody>
                       {rows.slice(0, 10).map((r) => (
                         <tr key={r.hash}>
-                          <td className="nowrap mono" style={{ fontSize: 12 }}>
+                          <td className="nowrap mono card-corner" style={{ fontSize: 12 }}>
                             {fmtDateShort(r.date)}
                           </td>
                           <td className="mono muted" style={{ fontSize: 11.5 }}>
@@ -676,7 +686,7 @@ export default function Upload() {
                           <td>
                             <span className="badge">{canonCustomer(r.customer) ?? '—'}</span>
                           </td>
-                          <td>{r.driverName}</td>
+                          <td className="card-title">{r.driverName}</td>
                           <td className="mono nowrap">{r.driverPhone}</td>
                           <td className="mono" style={{ fontSize: 11.5 }}>
                             {r.vehicleType ?? '—'}
@@ -686,7 +696,7 @@ export default function Upload() {
                               </div>
                             )}
                           </td>
-                          <td style={{ fontSize: 13, minWidth: 200 }}>
+                          <td className="card-second" style={{ fontSize: 13, minWidth: 200 }}>
                             {r.origin ? (
                               <>
                                 {r.origin} <span className="muted">→</span> {r.destination}
@@ -695,7 +705,7 @@ export default function Upload() {
                               <span className="muted">{r.route ?? '—'}</span>
                             )}
                           </td>
-                          <td className="right num">{fmtMoney(r.cost)}</td>
+                          <td className="right num card-push">{fmtMoney(r.cost)} ฿</td>
                         </tr>
                       ))}
                     </tbody>
@@ -717,7 +727,7 @@ export default function Upload() {
           <p className="muted" style={{ margin: 0, fontSize: 13.5 }}>
             {progress.label} · {progress.pct}%
           </p>
-          <p className="hint">อย่าปิดหน้านี้จนกว่าจะเสร็จ</p>
+          <p className="hint">อย่าปิดหน้านี้หรือสลับไปแอปอื่นจนกว่าจะเสร็จ</p>
         </div>
       )}
 
