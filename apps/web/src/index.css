@@ -2968,11 +2968,12 @@ th[aria-sort] .arrow {
   place-items: center;
   cursor: zoom-in;
 }
+/* contain: รูปที่ยังไม่ได้ครอป/ยังเป็นแนวตั้งเห็นทั้งใบ ไม่โดนตัดเหลือแถบกลาง (ครอปแล้วสัดส่วนเท่ากรอบ เต็มพอดี) */
 .doc-slot-thumb img {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 .doc-slot-info {
   min-width: 0;
@@ -3043,13 +3044,37 @@ th[aria-sort] .arrow {
 }
 
 /* ครอปรูปก่อนอัปโหลด — พื้นที่ในกรอบคือพื้นที่ที่จะถูกครอปเป๊ะ */
+.crop-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+/* canvas วาดละเอียด 2 เท่า แสดงกว้างไม่เกิน 420px และย่อตามจอมือถือ (สัดส่วนตาม width/height ของ canvas) */
 .crop-canvas {
+  width: min(100%, 420px);
+  height: auto;
   border: 1px solid var(--line-strong);
   border-radius: var(--r);
   background: var(--surface-2);
   cursor: grab;
   touch-action: none;
-  max-width: 100%;
+}
+.crop-rotate {
+  display: flex;
+  gap: 8px;
+}
+.crop-slider {
+  display: grid;
+  grid-template-columns: 34px 1fr 42px;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  font-size: 12px;
+  color: var(--muted);
+}
+.crop-slider span {
+  text-align: right;
 }
 .crop-canvas:active {
   cursor: grabbing;

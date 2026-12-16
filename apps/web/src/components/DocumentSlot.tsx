@@ -124,6 +124,20 @@ export default function DocumentSlot({ driverId, docType, label, path }: Props) 
 
   const busy = upload.isPending || remove.isPending
 
+  // ปรับรูปเดิม (ครอป/หมุน) โดยไม่ต้องถ่ายใหม่ — ขอลิงก์ใหม่ทุกครั้ง ลิงก์อายุแค่ 60 วินาที
+  async function editCurrent() {
+    setErr(null)
+    try {
+      const { data: url } = await signedUrl.refetch()
+      const res = url ? await fetch(url) : null
+      if (!res?.ok) throw new Error()
+      const blob = await res.blob()
+      setCropFile(new File([blob], 'current.jpg', { type: blob.type || 'image/jpeg' }))
+    } catch {
+      setErr('โหลดรูปเดิมไม่สำเร็จ ลองใหม่อีกครั้ง')
+    }
+  }
+
   function pick(file: File | undefined) {
     if (!file || busy) return
     setErr(null)
@@ -193,6 +207,10 @@ export default function DocumentSlot({ driverId, docType, label, path }: Props) 
                 'กำลังอัปโหลด…'
               ) : (
                 <>
+                  <button type="button" className="doc-slot-link" onClick={() => void editCurrent()}>
+                    ปรับรูป
+                  </button>
+                  ·
                   <button
                     type="button"
                     className="doc-slot-link"

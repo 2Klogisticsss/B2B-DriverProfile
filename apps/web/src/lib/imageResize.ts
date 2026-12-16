@@ -27,37 +27,3 @@ export async function loadOrientedBitmap(file: File): Promise<ImageBitmap> {
     throw new ImageResizeError('เปิดไฟล์รูปนี้ไม่ได้')
   }
 }
-
-/** วาดส่วนที่เลือก (พิกัดจริงบน bitmap ต้นฉบับ) ลงเป็น JPEG ขนาดคงที่ */
-export async function cropToJpeg(
-  bitmap: ImageBitmap,
-  crop: { x: number; y: number; width: number; height: number },
-  outWidth: number,
-  outHeight: number,
-  quality = 0.85,
-): Promise<Blob> {
-  const canvas = document.createElement('canvas')
-  canvas.width = outWidth
-  canvas.height = outHeight
-  const ctx = canvas.getContext('2d')
-  if (!ctx) throw new ImageResizeError('เบราว์เซอร์ไม่รองรับการประมวลผลรูปภาพ')
-  // JPEG ไม่มีความโปร่งใส — ไม่ปูพื้นขาวก่อน ส่วนโปร่งใสของ PNG จะกลายเป็นสีดำ
-  ctx.fillStyle = '#fff'
-  ctx.fillRect(0, 0, outWidth, outHeight)
-  ctx.drawImage(
-    bitmap,
-    crop.x,
-    crop.y,
-    crop.width,
-    crop.height,
-    0,
-    0,
-    outWidth,
-    outHeight,
-  )
-  const blob = await new Promise<Blob | null>((resolve) =>
-    canvas.toBlob(resolve, 'image/jpeg', quality),
-  )
-  if (!blob) throw new ImageResizeError('บันทึกรูปไม่สำเร็จ')
-  return blob
-}
