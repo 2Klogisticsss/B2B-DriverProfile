@@ -470,7 +470,7 @@ select
 | 0045 | ปิดช่องโหว่ (profiles guard, บัญชีใหม่ inactive, ratings guard, bucket จำกัดชนิดไฟล์) |
 | **0046** | trigger ตัวนับถูกต้องทุกกรณี (upsert/MERGE/พร้อมกัน) — เดิมเขียนเป็น 0044 แล้วเปลี่ยนเลขเพราะชน |
 | 0047 | ปลดพักงานตั้งแต่ 00:00 น. เวลาไทยของวันครบกำหนด |
-| 0048 | ข้อมูลสด: trigger ส่งสัญญาณ Realtime Broadcast ช่อง private `data-changes` (≤1 ข้อความ/transaction) แอปรับแล้วดึงหน้าที่เปิดอยู่ใหม่ (`App.tsx`) |
+| 0048 | ข้อมูลสด: trigger ส่งสัญญาณ Realtime Broadcast ช่อง private `data-changes` (≤1 ข้อความ/transaction) แอปรับแล้วดึงหน้าที่เปิดอยู่ใหม่ (`App.tsx`) — ตารางย่อยรายวันของ `realtime.messages` Realtime สร้างเองตอนมีแอปต่อเข้าครั้งแรก (ต่อครั้งแรกได้ `MissingPartition` แล้วต่อใหม่ผ่าน) ก่อนหน้านั้นผลตรวจ `test_message_sent` เป็น 0 ได้ ไม่ใช่ปัญหา |
 
 ตรวจว่า production มี migration ล่าสุดหรือยัง (ตัวอย่าง):
 
