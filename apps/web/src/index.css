@@ -3062,6 +3062,8 @@ th[aria-sort] .arrow {
 }
 .crop-rotate {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 8px;
 }
 .crop-slider {

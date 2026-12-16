@@ -1,10 +1,11 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { loadOrientedBitmap, ImageResizeError } from '../lib/imageResize'
+import { detectCard, type CardBox } from '../lib/cardDetect'
 
 const FRAME_W = 420
 const OUT_W = 1000
-const MAX_ZOOM = 4
-const MAX_TILT = 15
+const MAX_ZOOM = 8 // บัตรเล็กในรูปใหญ่ (ถ่ายไกล) ต้องซูมมากกว่า 4 เท่าถึงจะเต็มกรอบ
+const MAX_TILT = 45 // ±45° + หมุนทีละ 90° = ได้ทุกมุม (จัดกรอบอัตโนมัติใช้ทั้งช่วง)
 
 interface Props {
   file: File
@@ -47,6 +48,8 @@ export default function CropDialog({ file, aspect, title, onCancel, onConfirm }:
   const [err, setErr] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [view, setView] = useState<View>({ cx: FRAME_W / 2, cy: frameH / 2, zoom: 1, quarter: 0, tilt: 0 })
+  /** ผลหาบัตรอัตโนมัติ — undefined = ยังไม่ได้หา, null = หาไม่เจอ */
+  const [auto, setAuto] = useState<CardBox | null | undefined>(undefined)
 
   useEffect(() => {
     let cancelled = false
@@ -54,6 +57,15 @@ export default function CropDialog({ file, aspect, title, onCancel, onConfirm }:
       .then((bmp) => {
         if (cancelled) return bmp.close()
         bitmapRef.current = bmp
+        // หาบัตรแล้วจัดกรอบให้ทันที — เป็นแค่ข้อเสนอ คนตรวจ/แก้แล้วกดบันทึกเอง (หาพลาดก็ไม่ทำให้เปิดรูปไม่ได้)
+        let found: CardBox | null = null
+        try {
+          found = detectCard(bmp, aspect)
+        } catch {
+          found = null
+        }
+        setAuto(found)
+        if (found) setView(autoView(found))
         setReady(true)
       })
       .catch((e: Error) => setErr(e instanceof ImageResizeError ? e.message : 'เปิดไฟล์รูปนี้ไม่ได้'))
@@ -61,7 +73,7 @@ export default function CropDialog({ file, aspect, title, onCancel, onConfirm }:
       cancelled = true
       bitmapRef.current?.close()
     }
-  }, [file])
+  }, [file, aspect])
 
   /** ขนาดรูปหลังหมุน 90° + สเกลที่ทำให้รูปคลุมกรอบพอดี (รวมมุมที่เอียง) */
   function fit(v: View) {
@@ -72,6 +84,27 @@ export default function CropDialog({ file, aspect, title, onCancel, onConfirm }:
     const needH = FRAME_W * Math.sin(t) + frameH * Math.cos(t)
     const s = Math.max(needW / w, needH / h) * v.zoom
     return { s, w, h, needW, needH }
+  }
+
+  /** ตำแหน่งที่ทำให้บัตรที่หาเจอเต็มกรอบพอดี: หมุนตาม b.rotate (แยกเป็น 90° + เอียง) แล้วเลื่อนให้กึ่งกลางบัตรอยู่กลางกรอบ */
+  function autoView(b: CardBox): View {
+    const bmp = bitmapRef.current!
+    const q = Math.round(b.rotate / 90)
+    const base: View = { cx: FRAME_W / 2, cy: frameH / 2, zoom: 1, quarter: ((q % 4) + 4) % 4, tilt: b.rotate - q * 90 }
+    const cover = fit(base).s
+    // ขยายเกินขอบบัตร 1.5% กันพื้นหลังโผล่เป็นเส้นที่ขอบ — ยกเว้นรูปที่ครอปเป็นบัตรมาแล้ว (ไม่ให้แคบลงทุกครั้งที่ปรับซ้ำ)
+    const over = b.long >= Math.max(bmp.width, bmp.height) - 1 ? 1 : 1.015
+    const zoom = Math.min(MAX_ZOOM, Math.max(1, (Math.max(FRAME_W / b.long, frameH / b.short) * over) / cover))
+    const s = cover * zoom
+    const a = (b.rotate * Math.PI) / 180
+    const dx = b.cx - bmp.width / 2
+    const dy = b.cy - bmp.height / 2
+    return clamp({
+      ...base,
+      zoom,
+      cx: FRAME_W / 2 - s * (dx * Math.cos(a) - dy * Math.sin(a)),
+      cy: frameH / 2 - s * (dx * Math.sin(a) + dy * Math.cos(a)),
+    })
   }
 
   /** ไม่ให้ลากจนกรอบมีที่ว่าง — ตรงเป๊ะเมื่อไม่เอียง เอียงแล้วคลาดได้นิดที่มุม (เห็นในกรอบก่อนบันทึกอยู่แล้ว) */
@@ -201,13 +234,21 @@ export default function CropDialog({ file, aspect, title, onCancel, onConfirm }:
                 onPointerUp={onPointerUp}
                 onPointerCancel={onPointerUp}
               />
-              <div className="muted" style={{ fontSize: 11.5, marginTop: -6, textAlign: 'center' }}>
-                ลากให้บัตรเต็มกรอบพอดี · มือถือใช้สองนิ้วซูมได้
+              <div className="muted" style={{ fontSize: 11.5, marginTop: -6, textAlign: 'center' }} aria-live="polite">
+                {auto ? 'จัดกรอบให้อัตโนมัติแล้ว ตรวจดูก่อนบันทึก' : 'หาขอบบัตรอัตโนมัติไม่เจอ ลากให้บัตรเต็มกรอบเอง'}
+                <br />
+                {/* บัตรที่ถ่ายแนวตั้ง ทิศขึ้น/ลงเดาไม่ได้ — มีโอกาสกลับหัวครึ่งหนึ่ง */}
+                {auto?.portrait ? 'ถ้าบัตรกลับหัว กดหมุน 2 ครั้ง' : 'ลากเพื่อเลื่อน · มือถือใช้สองนิ้วซูมได้'}
               </div>
               <div className="crop-rotate">
                 <button type="button" className="btn btn-sm" onClick={() => update({ quarter: (view.quarter + 3) % 4 })}>
                   ↺ หมุนซ้าย
                 </button>
+                {auto && (
+                  <button type="button" className="btn btn-sm" onClick={() => setView(autoView(auto))}>
+                    จัดกรอบอัตโนมัติ
+                  </button>
+                )}
                 <button type="button" className="btn btn-sm" onClick={() => update({ quarter: (view.quarter + 1) % 4 })}>
                   หมุนขวา ↻
                 </button>
